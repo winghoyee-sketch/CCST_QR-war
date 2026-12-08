@@ -9,135 +9,61 @@
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'sans-serif'],
-                        cyber: ['"Orbitron"', 'sans-serif'],
-                    },
-                    colors: {
-                        cyber: {
-                            bg: '#070b14',
-                            card: '#0f172a',
-                            cyan: '#00f5d4',
-                            pink: '#ff2a85',
-                            yellow: '#facc15'
-                        }
-                    },
-                    animation: {
-                        'pulse-fast': 'pulse 0.7s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'scan-line': 'scanLine 2s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        scanLine: {
-                            '0%': { top: '6%' },
-                            '50%': { top: '90%' },
-                            '100%': { top: '6%' }
-                        }
-                    }
+                    fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'], cyber: ['"Orbitron"', 'sans-serif'] },
+                    colors: { cyber: { bg: '#070b14', card: '#0f172a', cyan: '#00f5d4', pink: '#ff2a85', yellow: '#facc15' } },
+                    animation: { 'pulse-fast': 'pulse 0.7s cubic-bezier(0.4, 0, 0.6, 1) infinite', 'scan-line': 'scanLine 2s ease-in-out infinite' },
+                    keyframes: { scanLine: { '0%': { top: '6%' }, '50%': { top: '90%' }, '100%': { top: '6%' } } }
                 }
             }
         }
     </script>
-
     <style>
         body {
-            background-color: #070b14;
-            color: #f8fafc;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-            background-image: 
-                radial-gradient(circle at 12% 10%, rgba(0, 245, 212, 0.07) 0%, transparent 40%),
-                radial-gradient(circle at 88% 90%, rgba(255, 42, 133, 0.07) 0%, transparent 40%);
+            background-color: #070b14; color: #f8fafc; overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+            background-image: radial-gradient(circle at 12% 10%, rgba(0, 245, 212, 0.07) 0%, transparent 40%), radial-gradient(circle at 88% 90%, rgba(255, 42, 133, 0.07) 0%, transparent 40%);
         }
-
         .laser-beam {
-            position: absolute;
-            left: 5%;
-            width: 90%;
-            height: 3px;
+            position: absolute; left: 5%; width: 90%; height: 3px;
             background: linear-gradient(90deg, transparent, #00f5d4, #ffffff, #00f5d4, transparent);
-            box-shadow: 0 0 12px #00f5d4, 0 0 24px #00f5d4;
-            border-radius: 999px;
-            animation: scanLine 2s ease-in-out infinite;
+            box-shadow: 0 0 12px #00f5d4, 0 0 24px #00f5d4; border-radius: 999px; animation: scanLine 2s ease-in-out infinite;
         }
-
         @keyframes hitPop {
             0% { transform: scale(0.4) translateY(20px); opacity: 0; }
             35% { transform: scale(1.15) translateY(-8px); opacity: 1; }
             80% { transform: scale(1.0) translateY(-22px); opacity: 1; }
             100% { transform: scale(0.9) translateY(-35px); opacity: 0; }
         }
-        .animate-hit-pop {
-            animation: hitPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
+        .animate-hit-pop { animation: hitPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         @keyframes countScale {
             0% { transform: scale(0.3); opacity: 0; }
             50% { transform: scale(1.2); opacity: 1; }
             100% { transform: scale(1); opacity: 1; }
         }
-        .animate-count-pop {
-            animation: countScale 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-
-        @keyframes flashGreen {
-            0% { background-color: rgba(16, 185, 129, 0.45); }
-            100% { background-color: transparent; }
-        }
-        @keyframes flashRed {
-            0% { background-color: rgba(239, 68, 68, 0.5); }
-            100% { background-color: transparent; }
-        }
+        .animate-count-pop { animation: countScale 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes flashGreen { 0% { background-color: rgba(16, 185, 129, 0.45); } 100% { background-color: transparent; } }
+        @keyframes flashRed { 0% { background-color: rgba(239, 68, 68, 0.5); } 100% { background-color: transparent; } }
         .flash-hit { animation: flashGreen 0.35s ease-out; }
         .flash-warn { animation: flashRed 0.4s ease-out; }
-
-        #native-video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            border-radius: 1.5rem;
-            background-color: #000;
-        }
-
-        .qr-box img, .qr-box canvas {
-            margin: 0 auto;
-            display: block;
-        }
-
+        #native-video { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 1.5rem; background-color: #000; }
+        .qr-box img, .qr-box canvas { margin: 0 auto; display: block; }
         @media print {
             body * { visibility: hidden !important; }
             #print-sheet-area, #print-sheet-area * { visibility: visible !important; }
             body { background: #ffffff !important; color: #000000 !important; }
             #print-sheet-area {
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                background: #ffffff !important;
-                padding: 10mm !important;
-                display: grid !important;
-                grid-template-columns: repeat(2, 1fr) !important;
-                gap: 12mm !important;
+                position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important;
+                background: #ffffff !important; padding: 10mm !important; display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important; gap: 12mm !important;
             }
             .print-card {
-                border: 3px solid #000000 !important;
-                border-radius: 12px !important;
-                padding: 14px !important;
-                text-align: center !important;
-                page-break-inside: avoid !important;
-                background: #ffffff !important;
-                color: #000000 !important;
+                border: 3px solid #000000 !important; border-radius: 12px !important; padding: 14px !important;
+                text-align: center !important; page-break-inside: avoid !important; background: #ffffff !important; color: #000000 !important;
             }
-            .print-card-badge {
-                border: 2px solid #000000 !important;
-                color: #000000 !important;
-                background: #f1f5f9 !important;
-            }
+            .print-card-badge { border: 2px solid #000000 !important; color: #000000 !important; background: #f1f5f9 !important; }
             .no-print { display: none !important; }
         }
     </style>
@@ -155,25 +81,16 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="font-black text-base tracking-wide text-white leading-none truncate">基督書院 QR code 對決</h1>
-                    <p class="text-[11px] text-cyber-cyan font-bold tracking-wider mt-1">多隊伍實體對戰系統 <span class="text-cyber-yellow">v3.8</span></p>
+                    <p class="text-[11px] text-cyber-cyan font-bold tracking-wider mt-1">無限組別同步對戰系統 <span class="text-cyber-yellow">v3.9</span></p>
                 </div>
             </div>
-
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="backToRoleSelect()" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold active:scale-95 transition">
-                    🏠 主選單
-                </button>
+                <button type="button" onclick="backToRoleSelect()" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold active:scale-95 transition">🏠 主選單</button>
                 <button type="button" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-cyber-cyan hover:bg-slate-800 active:scale-95 transition" title="開關音效">
-                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-                    </svg>
-                    <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
-                    </svg>
+                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
                 </button>
-                <button type="button" onclick="openPrintModal()" class="px-2.5 py-2 rounded-xl bg-cyber-yellow/15 border border-cyber-yellow/60 text-cyber-yellow text-xs font-black flex items-center gap-1 hover:bg-cyber-yellow/25 active:scale-95 transition">
-                    <span>🖨️</span> 隊伍碼
-                </button>
+                <button type="button" onclick="openPrintModal()" class="px-2.5 py-2 rounded-xl bg-cyber-yellow/15 border border-cyber-yellow/60 text-cyber-yellow text-xs font-black flex items-center gap-1 hover:bg-cyber-yellow/25 active:scale-95 transition"><span>🖨️</span> 隊伍碼</button>
             </div>
         </div>
     </header>
@@ -188,9 +105,7 @@
     <!-- 主內容區 -->
     <main class="flex-1 w-full max-w-lg mx-auto p-4 flex flex-col justify-between no-print">
 
-        <!-- ========================================== -->
-        <!-- 畫面 0：選擇裝置角色（對戰用機 vs 管理機）   -->
-        <!-- ========================================== -->
+        <!-- 畫面 0：選擇裝置角色 -->
         <section id="view-role-select" class="space-y-4 my-auto py-2">
             <div class="bg-slate-900/95 rounded-3xl p-5 border border-cyber-cyan/40 shadow-xl space-y-3">
                 <div class="flex items-center justify-between">
@@ -198,17 +113,12 @@
                         <span class="text-[11px] uppercase tracking-widest text-cyber-cyan font-bold">STEP 1 • 多機連線房間</span>
                         <h2 class="text-lg font-black text-white">輸入場地對戰房間碼</h2>
                     </div>
-                    <span id="cloud-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold">
-                        🟢 系統就緒
-                    </span>
+                    <span id="cloud-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold">🟢 系統就緒</span>
                 </div>
                 <p class="text-xs text-slate-400">所有「對戰用機」與「管理機」輸入相同房間碼，即可由管理員遙控分組 3, 2, 1 同步開戰與重回待機！</p>
                 <div class="flex gap-2">
-                    <input type="text" id="input-room-code" value="8888" maxlength="8" oninput="this.value = this.value.toUpperCase()"
-                        class="flex-1 text-center py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-cyber-cyan text-cyber-cyan font-cyber font-black text-2xl tracking-widest focus:outline-none">
-                    <button type="button" onclick="generateRandomRoom()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
-                        🎲 隨機房號
-                    </button>
+                    <input type="text" id="input-room-code" value="8888" maxlength="8" oninput="this.value = this.value.toUpperCase()" class="flex-1 text-center py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-cyber-cyan text-cyber-cyan font-cyber font-black text-2xl tracking-widest focus:outline-none">
+                    <button type="button" onclick="generateRandomRoom()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">🎲 隨機房號</button>
                 </div>
             </div>
 
@@ -217,22 +127,15 @@
                 <div class="grid grid-cols-1 gap-3">
                     <button type="button" onclick="enterPlayerMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-cyan/15 hover:to-slate-900 border-2 border-cyber-cyan/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-2xl">📱</span>
-                                <span class="text-lg font-black text-white group-hover:text-cyber-cyan transition">這是【參加者 / 對戰用機】</span>
-                            </div>
-                            <p class="text-xs text-slate-400">選好所屬顏色隊伍並開啟鏡頭待機，等管理員按該組開戰即同步 3, 2, 1 開始！</p>
+                            <div class="flex items-center gap-2"><span class="text-2xl">📱</span><span class="text-lg font-black text-white group-hover:text-cyber-cyan transition">這是【參加者 / 對戰用機】</span></div>
+                            <p class="text-xs text-slate-400">選好所屬隊伍並開啟鏡頭待機，等管理員按該組開戰即同步 3, 2, 1 開始！</p>
                         </div>
                         <span class="text-cyber-cyan font-black text-xl pl-2">→</span>
                     </button>
-
                     <button type="button" onclick="openAdminPasswordModal()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-yellow/15 hover:to-slate-900 border-2 border-cyber-yellow/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-2xl">👑</span>
-                                <span class="text-lg font-black text-white group-hover:text-cyber-yellow transition">這是【管理機 / 裁判台】</span>
-                            </div>
-                            <p class="text-xs text-slate-400">需輸入管理員密碼：設定賽制秒數、按組啟動 3,2,1 開戰、重回待機及頒發提示！</p>
+                            <div class="flex items-center gap-2"><span class="text-2xl">👑</span><span class="text-lg font-black text-white group-hover:text-cyber-yellow transition">這是【管理機 / 裁判台】</span></div>
+                            <p class="text-xs text-slate-400">需輸入管理員密碼：無限新增對戰組、設定賽制秒數、啟動開戰及頒發提示！</p>
                         </div>
                         <span class="text-cyber-yellow font-black text-xl pl-2">🔒</span>
                     </button>
@@ -240,9 +143,7 @@
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- 畫面 1：參加者選隊頁面 (極簡版：僅供選隊)     -->
-        <!-- ========================================== -->
+        <!-- 畫面 1：參加者選隊頁面 -->
         <section id="view-setup" class="hidden space-y-4 my-auto">
             <div class="flex items-center justify-between bg-slate-900/90 px-4 py-2.5 rounded-2xl border border-slate-800">
                 <div class="flex items-center gap-2">
@@ -258,28 +159,20 @@
                     <h2 class="text-xl font-black text-white mt-0.5">請選擇這部手機 / iPad 的隊伍</h2>
                     <p class="text-xs text-slate-400 mt-1">賽制時間與冷卻規則由管理員統一設定，選好隊伍後即可開啟鏡頭準備！</p>
                 </div>
-
                 <div id="setup-target-banner" class="p-3.5 rounded-2xl bg-slate-950 border border-cyber-cyan/40 flex items-center justify-between gap-2">
                     <span class="text-xs text-slate-300 font-bold">你的本局專屬目標：</span>
-                    <span id="setup-target-badge" class="text-xs font-black px-3 py-1 rounded-xl bg-blue-500/20 border border-blue-500 text-blue-400">
-                        🔵 藍隊 BLUE (掃描其他顏色不計分)
-                    </span>
+                    <span id="setup-target-badge" class="text-xs font-black px-3 py-1 rounded-xl bg-blue-500/20 border border-blue-500 text-blue-400">🔵 藍隊 BLUE</span>
                 </div>
-
-                <div id="team-selector-grid" class="space-y-3 pt-1"></div>
+                <div id="team-selector-grid" class="space-y-3 pt-1 max-h-[50vh] overflow-y-auto pr-1"></div>
             </div>
 
             <button type="button" onclick="enterBattleStandby()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyber-cyan via-teal-400 to-emerald-400 text-slate-950 font-black text-lg tracking-wider shadow-lg shadow-cyber-cyan/30 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                </svg>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                 確認隊伍 • 開啟鏡頭等待開賽
             </button>
         </section>
 
-        <!-- ========================================== -->
-        <!-- 畫面 1B：管理機 / 裁判台監控中心 (Admin)     -->
-        <!-- ========================================== -->
+        <!-- 畫面 1B：管理機 / 裁判台監控中心 -->
         <section id="view-admin" class="hidden space-y-4">
             <div class="flex items-center justify-between bg-slate-900/95 px-4 py-3 rounded-2xl border border-cyber-yellow/50 shadow-lg">
                 <div class="flex items-center gap-2">
@@ -287,32 +180,26 @@
                     <span class="text-xs text-slate-300">房間：<strong id="admin-room-display" class="font-cyber text-cyber-cyan text-sm">8888</strong></span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="resetRoomScores()" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 text-red-300 text-[11px] font-bold transition">
-                        🗑️ 清空分數重置
-                    </button>
+                    <button type="button" onclick="resetRoomScores()" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 text-red-300 text-[11px] font-bold transition">🗑️ 清空分數重置</button>
                     <button type="button" onclick="backToRoleSelect()" class="text-xs text-slate-400 hover:text-white underline">退出</button>
                 </div>
             </div>
 
-            <!-- 全場統一控制列（一齊開戰 / 一齊重回待機） -->
-            <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 rounded-3xl p-4 border border-emerald-500/40 shadow-xl space-y-2.5">
-                <div class="flex items-center justify-between">
+            <!-- 全場總控與無限加組列 -->
+            <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 rounded-3xl p-4 border border-emerald-500/40 shadow-xl space-y-3">
+                <div class="flex items-center justify-between gap-2">
                     <div>
-                        <div class="text-xs font-black text-emerald-300">⚡ 全場總控指令</div>
-                        <div class="text-[11px] text-slate-400">遙控全場所有組別同步開賽或重回鏡頭待機畫面</div>
+                        <div class="text-xs font-black text-emerald-300">⚡ 全場總控與組別管理</div>
+                        <div id="admin-total-pairs-label" class="text-[11px] text-slate-400">目前共有 2 組（4 支隊伍）</div>
                     </div>
+                    <button type="button" onclick="addNewPairAndSync()" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black shadow-lg active:scale-95 transition shrink-0">➕ 新增一組對戰</button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="resetAllPairsToStandby()" class="py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-cyber-cyan/50 text-cyber-cyan text-xs font-black shadow active:scale-95 transition">
-                        🔄 全場重回待機
-                    </button>
-                    <button type="button" onclick="startAllPairsWithCountdown()" class="py-2.5 px-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition">
-                        🔥 全場一齊開始 (3,2,1)
-                    </button>
+                    <button type="button" onclick="resetAllPairsToStandby()" class="py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-cyber-cyan/50 text-cyber-cyan text-xs font-black shadow active:scale-95 transition">🔄 全場重回待機</button>
+                    <button type="button" onclick="startAllPairsWithCountdown()" class="py-2.5 px-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition">🔥 全場一齊開始 (3,2,1)</button>
                 </div>
             </div>
 
-            <!-- 即時對戰組別戰況與獨立開賽控制台 -->
             <div id="admin-pairs-container" class="space-y-3"></div>
 
             <!-- 對戰參數配置 -->
@@ -324,15 +211,13 @@
                     </div>
                     <span class="px-2 py-0.5 rounded bg-cyber-cyan/15 text-cyber-cyan text-[10px] font-bold">自動同步</span>
                 </div>
-
                 <div class="bg-slate-950/90 p-3 rounded-2xl border border-slate-800">
                     <label class="block text-xs text-slate-400 mb-1.5 font-medium">⚔️ 場地對戰配對規則</label>
                     <select id="select-match-mode" onchange="onAdminRulesChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-cyber-cyan/50 text-cyber-cyan text-xs font-black focus:outline-none">
-                        <option value="paired" selected>指定對手配對模式（黃vs藍、紅vs綠，掃中別組不計分）</option>
+                        <option value="paired" selected>指定對手配對模式（同組 1v1 互掃，掃中別組不計分）</option>
                         <option value="ffa">全場大混戰模式（掃中任何敵隊皆可計分）</option>
                     </select>
                 </div>
-
                 <div>
                     <label class="block text-xs text-slate-400 mb-1.5 font-medium">每局對戰限時（秒）</label>
                     <div class="grid grid-cols-5 gap-1.5">
@@ -340,11 +225,9 @@
                         <button type="button" onclick="setDuration(60)" data-time="60" class="time-btn py-2 rounded-xl bg-cyber-cyan/20 border-2 border-cyber-cyan text-cyber-cyan font-cyber font-bold text-xs transition">60s</button>
                         <button type="button" onclick="setDuration(90)" data-time="90" class="time-btn py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-cyber font-bold text-xs transition">90s</button>
                         <button type="button" onclick="setDuration(180)" data-time="180" class="time-btn py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-cyber font-bold text-xs transition">180s</button>
-                        <input type="number" id="input-custom-time" value="60" min="10" max="900" onchange="setCustomDuration(this.value)"
-                            class="w-full text-center py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-cyber font-bold text-xs focus:outline-none focus:border-cyber-cyan" title="自訂秒數">
+                        <input type="number" id="input-custom-time" value="60" min="10" max="900" onchange="setCustomDuration(this.value)" class="w-full text-center py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-cyber font-bold text-xs focus:outline-none focus:border-cyber-cyan" title="自訂秒數">
                     </div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1 font-medium">防刷分冷卻機制</label>
@@ -363,7 +246,6 @@
                         </select>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1 font-medium">QR Code 識別模式</label>
@@ -389,12 +271,11 @@
                     <label class="text-xs text-cyber-yellow font-black">🔐 勝利秘密提示內容（僅管理員按頒發後解鎖）</label>
                     <button type="button" onclick="fillRandomClue()" class="text-[11px] text-slate-400 hover:text-cyber-cyan underline">隨機範例</button>
                 </div>
-                <textarea id="input-secret-clue" rows="2" onchange="saveAdminClueToCloud()" placeholder="輸入勝出隊伍可獲得的線索、密碼或下一關地點..."
-                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyber-yellow transition resize-none">機密提示：下一關密碼是【7391】，請前往二樓會議室尋找關主！</textarea>
+                <textarea id="input-secret-clue" rows="2" onchange="saveAdminClueToCloud()" placeholder="輸入勝出隊伍可獲得的線索、密碼或下一關地點..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyber-yellow transition resize-none">機密提示：下一關密碼是【7391】，請前往二樓會議室尋找關主！</textarea>
                 <div class="flex items-center justify-between gap-2 pt-1">
                     <span class="text-[11px] text-slate-400">📊 裁判檢視模式：</span>
                     <select id="admin-view-mode" onchange="renderAdminDashboard()" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyber-cyan text-xs font-bold focus:outline-none">
-                        <option value="paired">分組對決（黃vs藍、紅vs綠）</option>
+                        <option value="paired">分組對決（同組 1v1 比分）</option>
                         <option value="ffa">全場混戰總排行榜</option>
                     </select>
                 </div>
@@ -412,11 +293,8 @@
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- 畫面 2：即時對戰掃描器 (Tactical HUD)       -->
-        <!-- ========================================== -->
+        <!-- 畫面 2：即時對戰掃描器 -->
         <section id="view-battle" class="hidden flex-1 flex flex-col justify-between space-y-3">
-            
             <div class="grid grid-cols-2 gap-2">
                 <div id="hud-my-team-banner" class="px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg">
                     <span class="text-[10px] font-bold text-slate-300">本機所屬隊伍：</span>
@@ -425,7 +303,6 @@
                         <span id="hud-team-name" class="text-sm font-black tracking-wide truncate">黃隊 YELLOW</span>
                     </div>
                 </div>
-
                 <div id="hud-target-banner" class="px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg bg-slate-900/90 border-cyber-cyan">
                     <span class="text-[10px] font-bold text-cyber-yellow">🎯 本局獵殺目標：</span>
                     <div class="flex items-center gap-1.5 mt-0.5">
@@ -440,7 +317,6 @@
                     <span class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">剩餘時間 (TIME)</span>
                     <div id="battle-timer" class="font-cyber text-4xl font-black text-white mt-0.5">60.0</div>
                 </div>
-
                 <div class="bg-slate-900/95 rounded-2xl p-3 border border-cyber-cyan/50 flex flex-col items-center justify-center shadow-inner">
                     <span class="text-[10px] text-cyber-cyan font-bold tracking-widest uppercase">擊中敵隊次數 (HITS)</span>
                     <div class="flex items-baseline gap-1.5 mt-0.5">
@@ -450,50 +326,33 @@
                 </div>
             </div>
 
-            <!-- 相機掃描觀景窗 -->
             <div id="scanner-viewport" class="relative w-full aspect-[4/5] max-h-[50vh] bg-slate-950 rounded-3xl overflow-hidden border-2 border-slate-800 shadow-2xl flex items-center justify-center">
                 <video id="native-video" playsinline webkit-playsinline autoplay muted class="w-full h-full object-cover"></video>
                 <canvas id="qr-canvas" class="hidden"></canvas>
 
                 <div class="absolute top-3 right-3 z-30 flex gap-1.5">
-                    <button type="button" onclick="switchCameraFacing()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-[11px] font-bold backdrop-blur-md active:scale-95">
-                        🔄 切換前後鏡
-                    </button>
+                    <button type="button" onclick="switchCameraFacing()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-[11px] font-bold backdrop-blur-md active:scale-95">🔄 切換前後鏡</button>
                 </div>
 
-                <!-- 狀態遮罩 A：等待管理員按開始 -->
                 <div id="waiting-admin-overlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-[3px] flex flex-col items-center justify-center p-6 text-center z-20">
-                    <div class="w-14 h-14 rounded-full bg-cyber-cyan/20 border-2 border-cyber-cyan flex items-center justify-center text-2xl animate-pulse mb-3">
-                        ⏳
-                    </div>
+                    <div class="w-14 h-14 rounded-full bg-cyber-cyan/20 border-2 border-cyber-cyan flex items-center justify-center text-2xl animate-pulse mb-3">⏳</div>
                     <h3 class="text-lg font-black text-white mb-1">鏡頭已就緒 • 準備開戰！</h3>
-                    <p id="waiting-group-label" class="text-xs text-cyber-cyan font-bold mb-4">
-                        正在等待管理員按下【對戰組 1】開始按鈕...
-                    </p>
-                    <button type="button" onclick="backToSetup()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-bold transition">
-                        ← 返回重新選擇隊伍
-                    </button>
+                    <p id="waiting-group-label" class="text-xs text-cyber-cyan font-bold mb-4">正在等待管理員按下【對戰組 1】開始按鈕...</p>
+                    <button type="button" onclick="backToSetup()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-bold transition">← 返回重新選擇隊伍</button>
                 </div>
 
-                <!-- 狀態遮罩 B：3, 2, 1 同步倒數大字 -->
                 <div id="countdown-321-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-25">
                     <span class="text-xs font-black tracking-widest text-cyber-yellow uppercase mb-2">GET READY! 準備衝刺</span>
-                    <div id="countdown-321-number" class="font-cyber text-8xl font-black text-cyber-cyan drop-shadow-[0_0_25px_rgba(0,245,212,0.8)]">
-                        3
-                    </div>
+                    <div id="countdown-321-number" class="font-cyber text-8xl font-black text-cyber-cyan drop-shadow-[0_0_25px_rgba(0,245,212,0.8)]">3</div>
                 </div>
 
-                <!-- 相機失敗備用提示 -->
                 <div id="camera-fallback-ui" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-5 text-center z-30">
                     <div class="text-3xl mb-1.5">📷</div>
                     <h3 class="text-base font-bold text-white mb-1">無法開啟手機/iPad 鏡頭</h3>
                     <p id="camera-error-msg" class="text-xs text-amber-300 mb-3 leading-relaxed">請確認使用 HTTPS 網址並用 Safari/Chrome 開啟，或允許相機權限！</p>
-                    <button type="button" onclick="startNativeQrScanner(true)" class="px-4 py-2 rounded-xl bg-cyber-cyan text-slate-950 text-xs font-black shadow">
-                        🎥 重新請求鏡頭權限
-                    </button>
+                    <button type="button" onclick="startNativeQrScanner(true)" class="px-4 py-2 rounded-xl bg-cyber-cyan text-slate-950 text-xs font-black shadow">🎥 重新請求鏡頭權限</button>
                 </div>
 
-                <!-- 瞄準準星與雷射線 -->
                 <div class="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
                     <div class="w-60 h-60 relative">
                         <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-cyber-cyan rounded-tl-xl"></div>
@@ -501,7 +360,6 @@
                         <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-cyber-cyan rounded-bl-xl"></div>
                         <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-cyber-cyan rounded-br-xl"></div>
                         <div class="laser-beam"></div>
-
                         <div id="global-cooldown-overlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center">
                             <span class="text-cyber-yellow font-cyber font-black text-lg">COOLDOWN</span>
                             <span id="global-cooldown-text" class="text-white font-bold text-xs mt-1">充能中 2.5s...</span>
@@ -520,17 +378,12 @@
                 </div>
             </div>
 
-            <!-- 底部提前結算列 -->
             <div class="space-y-2">
-                <button type="button" onclick="finishBattle()" class="w-full py-2.5 rounded-xl bg-slate-900/80 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-800 text-xs font-bold transition">
-                    結束本局並顯示裁判結算卡
-                </button>
+                <button type="button" onclick="finishBattle()" class="w-full py-2.5 rounded-xl bg-slate-900/80 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-800 text-xs font-bold transition">結束本局並顯示裁判結算卡</button>
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- 畫面 3：裁判結算戰績卡與秘密提示解鎖         -->
-        <!-- ========================================== -->
+        <!-- 畫面 3：裁判結算戰績卡 -->
         <section id="view-result" class="hidden space-y-4">
             <div id="result-scorecard" class="bg-slate-900 rounded-3xl p-5 border-2 shadow-2xl relative overflow-hidden">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
@@ -543,7 +396,6 @@
                         <span id="res-timestamp" class="font-cyber text-xs font-bold text-slate-300">00:00:00</span>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/80 p-3 rounded-2xl border border-slate-800 mb-4">
                     <div>
                         <div class="text-[11px] text-cyber-cyan font-bold">總有效擊中</div>
@@ -558,7 +410,6 @@
                         <div id="res-ignored-scans" class="font-cyber text-2xl font-black text-slate-400 mt-1">0 次</div>
                     </div>
                 </div>
-
                 <div>
                     <h3 class="text-xs font-bold text-slate-400 mb-2">📊 擊中對手戰果明細：</h3>
                     <div id="res-team-breakdown" class="grid grid-cols-1 gap-2"></div>
@@ -568,12 +419,8 @@
             <div id="clue-unlock-card" class="rounded-3xl p-5 transition-all">
                 <div id="clue-unlocked-state" class="hidden space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black animate-bounce">
-                            🏆 恭喜勝出！秘密提示已解鎖！
-                        </span>
-                        <button type="button" onclick="copySecretClue()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-slate-700 transition">
-                            📋 複製提示
-                        </button>
+                        <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black animate-bounce">🏆 恭喜勝出！秘密提示已解鎖！</span>
+                        <button type="button" onclick="copySecretClue()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-slate-700 transition">📋 複製提示</button>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-950 border border-cyber-yellow/50">
                         <p id="unlocked-clue-text" class="text-base font-bold text-cyber-yellow leading-relaxed break-words select-all"></p>
@@ -586,35 +433,25 @@
                         <h3 class="text-base font-black text-white">戰績已即時同步至管理機！</h3>
                         <p id="locked-reason-text" class="text-xs text-slate-400 mt-1">管理機正在比對雙方分數，若本隊勝出，管理機按下頒發後此畫面會自動解鎖提示！</p>
                     </div>
-
                     <div class="pt-3 border-t border-slate-800/80 flex flex-col items-center gap-2">
                         <span class="text-[10px] text-slate-500">或由裁判現場輸入備用 PIN 碼 (預設 1234) 直接解鎖：</span>
                         <div class="flex items-center gap-2">
-                            <input type="password" id="input-unlock-pin" maxlength="6" placeholder="PIN碼"
-                                class="w-24 text-center py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-cyber font-bold text-xs focus:outline-none focus:border-cyber-cyan">
-                            <button type="button" onclick="verifyRefereeUnlock()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
-                                現場解鎖
-                            </button>
+                            <input type="password" id="input-unlock-pin" maxlength="6" placeholder="PIN碼" class="w-24 text-center py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-cyber font-bold text-xs focus:outline-none focus:border-cyber-cyan">
+                            <button type="button" onclick="verifyRefereeUnlock()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">現場解鎖</button>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3 pt-1">
-                <button type="button" onclick="backToSetup()" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
-                    ⚙️ 返回大廳 / 換隊
-                </button>
-                <button type="button" onclick="enterBattleStandby()" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">
-                    ⏳ 進入下一局待機室
-                </button>
+                <button type="button" onclick="backToSetup()" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">⚙️ 返回大廳 / 換隊</button>
+                <button type="button" onclick="enterBattleStandby()" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">⏳ 進入下一局待機室</button>
             </div>
         </section>
 
     </main>
 
-    <!-- ========================================== -->
     <!-- 彈窗：Admin 管理員密碼驗證視窗 (密碼 132109) -->
-    <!-- ========================================== -->
     <div id="modal-admin-password" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 no-print">
         <div class="w-full max-w-sm bg-slate-900 rounded-3xl border-2 border-cyber-yellow/60 p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -627,55 +464,36 @@
                 </div>
                 <button type="button" onclick="closeAdminPasswordModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
             </div>
-
             <div class="space-y-2">
                 <label class="block text-xs text-cyber-yellow font-bold">請輸入 Admin 進入密碼：</label>
-                <input type="password" id="input-admin-password" inputmode="numeric" maxlength="10" placeholder="••••••"
-                    onkeydown="if(event.key==='Enter') verifyAdminPassword()"
-                    class="w-full text-center py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-cyber-yellow text-white font-cyber font-black text-2xl tracking-widest focus:outline-none">
+                <input type="password" id="input-admin-password" inputmode="numeric" maxlength="10" placeholder="••••••" onkeydown="if(event.key==='Enter') verifyAdminPassword()" class="w-full text-center py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-cyber-yellow text-white font-cyber font-black text-2xl tracking-widest focus:outline-none">
                 <p id="admin-pwd-error" class="hidden text-xs text-red-400 font-bold text-center">❌ 密碼錯誤，請重新輸入！</p>
             </div>
-
             <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button type="button" onclick="closeAdminPasswordModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
-                    取消
-                </button>
-                <button type="button" onclick="verifyAdminPassword()" class="py-2.5 rounded-xl bg-gradient-to-r from-cyber-yellow to-amber-500 text-slate-950 text-xs font-black shadow-lg hover:brightness-110 transition">
-                    確認進入管理台
-                </button>
+                <button type="button" onclick="closeAdminPasswordModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">取消</button>
+                <button type="button" onclick="verifyAdminPassword()" class="py-2.5 rounded-xl bg-gradient-to-r from-cyber-yellow to-amber-500 text-slate-950 text-xs font-black shadow-lg hover:brightness-110 transition">確認進入管理台</button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 彈窗：隊伍管理 & A4 固定 QR Code 列印生成器  -->
-    <!-- ========================================== -->
+    <!-- 彈窗：隊伍管理 & A4 列印生成器 -->
     <div id="modal-print-qr" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md overflow-y-auto p-4 no-print">
         <div class="max-w-2xl mx-auto bg-slate-900 rounded-3xl border border-slate-700 p-5 sm:p-6 space-y-5 my-4 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
                 <div>
                     <span class="text-xs font-bold text-cyber-yellow tracking-wider uppercase">CHRIST COLLEGE QR BATTLE</span>
-                    <h2 class="text-xl font-black text-white">固定隊伍 QR Code 管理與列印</h2>
+                    <h2 class="text-xl font-black text-white">無限組別 QR Code 管理與列印</h2>
                 </div>
                 <button type="button" onclick="closePrintModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
             </div>
-
             <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    每張卡片已自動標註<strong class="text-cyber-yellow">「指定對戰目標」</strong>。同隊多人可列印多份相同隊伍碼！
-                </p>
+                <p class="text-xs text-slate-300 leading-relaxed">可不斷新增更多組別！每張卡片已自動標註<strong class="text-cyber-yellow">「指定對戰目標」</strong>，同隊多人可列印多份相同隊伍碼。</p>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="addNewPair()" id="btn-add-team" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-cyber-cyan/40 transition">
-                        + 新增一組 (紫vs橙)
-                    </button>
-                    <button type="button" onclick="triggerPrintSheet()" class="px-4 py-2 rounded-xl bg-cyber-yellow hover:bg-yellow-300 text-slate-950 text-xs font-black shadow-lg transition flex items-center gap-1.5">
-                        <span>🖨️</span> 一鍵列印 A4 紙
-                    </button>
+                    <button type="button" onclick="addNewPairAndSync(true)" id="btn-add-team" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold shadow transition">➕ 新增一組對戰</button>
+                    <button type="button" onclick="triggerPrintSheet()" class="px-4 py-2 rounded-xl bg-cyber-yellow hover:bg-yellow-300 text-slate-950 text-xs font-black shadow-lg transition flex items-center gap-1.5"><span>🖨️</span> 一鍵列印 A4 紙</button>
                 </div>
             </div>
-
             <div id="print-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-
             <div class="flex justify-between items-center pt-2 border-t border-slate-800">
                 <button type="button" onclick="resetDefaultTeams()" class="text-xs text-slate-500 hover:text-slate-300 underline">恢復預設兩組 (黃vs藍、紅vs綠)</button>
                 <button type="button" onclick="closePrintModal()" class="px-6 py-2.5 rounded-xl bg-cyber-cyan text-slate-950 font-black text-sm">完成並儲存</button>
@@ -686,16 +504,19 @@
     <div id="print-sheet-area" class="hidden"></div>
 
     <script>
-        // ==========================================
-        // 1. 預設隊伍色票與分組配對定義
-        // ==========================================
-        const COLOR_PALETTE = [
-            { id: 'YELLOW', name: '黃隊 YELLOW', emoji: '🟡', pairId: 'A', opponentId: 'BLUE',   hex: '#eab308', bgClass: 'bg-yellow-500/20',  borderClass: 'border-yellow-500',  textClass: 'text-yellow-400',  dotClass: 'bg-yellow-400' },
-            { id: 'BLUE',   name: '藍隊 BLUE',   emoji: '🔵', pairId: 'A', opponentId: 'YELLOW', hex: '#3b82f6', bgClass: 'bg-blue-500/20',    borderClass: 'border-blue-500',    textClass: 'text-blue-400',    dotClass: 'bg-blue-500' },
-            { id: 'RED',    name: '紅隊 RED',    emoji: '🔴', pairId: 'B', opponentId: 'GREEN',  hex: '#ef4444', bgClass: 'bg-red-500/20',     borderClass: 'border-red-500',     textClass: 'text-red-400',     dotClass: 'bg-red-500' },
-            { id: 'GREEN',  name: '綠隊 GREEN',  emoji: '🟢', pairId: 'B', opponentId: 'RED',    hex: '#10b981', bgClass: 'bg-emerald-500/20', borderClass: 'border-emerald-500', textClass: 'text-emerald-400', dotClass: 'bg-emerald-500' },
-            { id: 'PURPLE', name: '紫隊 PURPLE', emoji: '🟣', pairId: 'C', opponentId: 'ORANGE', hex: '#a855f7', bgClass: 'bg-purple-500/20',  borderClass: 'border-purple-500',  textClass: 'text-purple-400',  dotClass: 'bg-purple-500' },
-            { id: 'ORANGE', name: '橙隊 ORANGE', emoji: '🟠', pairId: 'C', opponentId: 'PURPLE', hex: '#f97316', bgClass: 'bg-orange-500/20',  borderClass: 'border-orange-500',  textClass: 'text-orange-400',  dotClass: 'bg-orange-500' }
+        const BASE_COLOR_PALETTE = [
+            { id: 'YELLOW', name: '黃隊 YELLOW', emoji: '🟡', bgClass: 'bg-yellow-500/20',  borderClass: 'border-yellow-500',  textClass: 'text-yellow-400',  dotClass: 'bg-yellow-400' },
+            { id: 'BLUE',   name: '藍隊 BLUE',   emoji: '🔵', bgClass: 'bg-blue-500/20',    borderClass: 'border-blue-500',    textClass: 'text-blue-400',    dotClass: 'bg-blue-500' },
+            { id: 'RED',    name: '紅隊 RED',    emoji: '🔴', bgClass: 'bg-red-500/20',     borderClass: 'border-red-500',     textClass: 'text-red-400',     dotClass: 'bg-red-500' },
+            { id: 'GREEN',  name: '綠隊 GREEN',  emoji: '🟢', bgClass: 'bg-emerald-500/20', borderClass: 'border-emerald-500', textClass: 'text-emerald-400', dotClass: 'bg-emerald-500' },
+            { id: 'PURPLE', name: '紫隊 PURPLE', emoji: '🟣', bgClass: 'bg-purple-500/20',  borderClass: 'border-purple-500',  textClass: 'text-purple-400',  dotClass: 'bg-purple-500' },
+            { id: 'ORANGE', name: '橙隊 ORANGE', emoji: '🟠', bgClass: 'bg-orange-500/20',  borderClass: 'border-orange-500',  textClass: 'text-orange-400',  dotClass: 'bg-orange-500' },
+            { id: 'CYAN',   name: '青隊 CYAN',   emoji: '🩵', bgClass: 'bg-cyan-500/20',    borderClass: 'border-cyan-500',    textClass: 'text-cyan-400',    dotClass: 'bg-cyan-400' },
+            { id: 'PINK',   name: '粉隊 PINK',   emoji: '🩷', bgClass: 'bg-pink-500/20',    borderClass: 'border-pink-500',    textClass: 'text-pink-400',    dotClass: 'bg-pink-400' },
+            { id: 'WHITE',  name: '白隊 WHITE',  emoji: '⚪', bgClass: 'bg-slate-200/20',   borderClass: 'border-slate-300',   textClass: 'text-slate-200',   dotClass: 'bg-slate-200' },
+            { id: 'BROWN',  name: '棕隊 BROWN',  emoji: '🟤', bgClass: 'bg-amber-700/25',   borderClass: 'border-amber-600',   textClass: 'text-amber-400',   dotClass: 'bg-amber-500' },
+            { id: 'INDIGO', name: '靛隊 INDIGO', emoji: '🔷', bgClass: 'bg-indigo-500/20',  borderClass: 'border-indigo-500',  textClass: 'text-indigo-400',  dotClass: 'bg-indigo-400' },
+            { id: 'LIME',   name: '檸隊 LIME',   emoji: '🍋', bgClass: 'bg-lime-500/20',    borderClass: 'border-lime-500',    textClass: 'text-lime-400',    dotClass: 'bg-lime-400' }
         ];
 
         const ADMIN_ACCESS_PWD = '132109';
@@ -703,63 +524,21 @@
         const DEVICE_ID = 'DEV_' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
         let state = {
-            role: 'none',
-            roomCode: '8888',
-            teams: [],
-            myTeamId: 'YELLOW',
-            matchMode: 'paired',
-            duration: 60,
-            cooldownMode: 'per_team',
-            cooldownSec: 3.0,
-            strictMode: 'strict',
-            targetHits: 5,
+            role: 'none', roomCode: '8888', teams: [], myTeamId: 'YELLOW', matchMode: 'paired',
+            duration: 60, cooldownMode: 'per_team', cooldownSec: 3.0, strictMode: 'strict', targetHits: 5,
             secretClue: '機密提示：下一關密碼是【7391】，請前往二樓會議室尋找關主！',
-            refereePin: '1234',
-            soundEnabled: true,
-
-            isStandby: false,
-            isCountdown: false,
-            isPlaying: false,
-            timeRemaining: 60,
-            score: 0,
-            ignoredScans: 0,
-            hitCountsByTeam: {},
-            teamCooldowns: {},
-            globalCooldownUntil: 0,
-
-            peer: null,
-            hostConn: null,
-            clientConns: {},
-            p2pDevicesMap: {},
+            refereePin: '1234', soundEnabled: true,
+            isStandby: false, isCountdown: false, isPlaying: false, timeRemaining: 60,
+            score: 0, ignoredScans: 0, hitCountsByTeam: {}, teamCooldowns: {}, globalCooldownUntil: 0,
+            peer: null, hostConn: null, clientConns: {}, p2pDevicesMap: {},
             roomMeta: {
                 secretClue: '機密提示：下一關密碼是【7391】，請前往二樓會議室尋找關主！',
-                winners: {},
-                resetVersion: 1,
-                rules: {
-                    matchMode: 'paired',
-                    duration: 60,
-                    cooldownMode: 'per_team',
-                    cooldownSec: 3.0,
-                    strictMode: 'strict',
-                    targetHits: 5
-                },
-                pairStatus: {
-                    'A': { state: 'idle', startToken: 0, standbyToken: 0, duration: 60 },
-                    'B': { state: 'idle', startToken: 0, standbyToken: 0, duration: 60 },
-                    'C': { state: 'idle', startToken: 0, standbyToken: 0, duration: 60 }
-                }
+                winners: {}, resetVersion: 1, teams: [],
+                rules: { matchMode: 'paired', duration: 60, cooldownMode: 'per_team', cooldownSec: 3.0, strictMode: 'strict', targetHits: 5 },
+                pairStatus: {}
             },
-            lastResetVersion: 1,
-            lastHandledStartToken: 0,
-            lastHandledStandbyToken: 0,
-            allRoomDevices: [],
-
-            videoStream: null,
-            facingMode: 'environment',
-            scanAnimFrame: null,
-            timerInterval: null,
-            cooldownUiInterval: null,
-            countdown321Timer: null
+            lastResetVersion: 1, lastHandledStartToken: 0, lastHandledStandbyToken: 0, allRoomDevices: [],
+            videoStream: null, facingMode: 'environment', scanAnimFrame: null, timerInterval: null, cooldownUiInterval: null, countdown321Timer: null
         };
 
         const SAMPLE_CLUES = [
@@ -769,9 +548,6 @@
             "勝利特權：可指定落敗對手現場表演才藝 15 秒！"
         ];
 
-        // ==========================================
-        // 2. 初始化、Admin 密碼驗證與角色切換
-        // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             switchView('view-role-select');
             loadSavedState();
@@ -790,10 +566,7 @@
 
         function enterPlayerMode() {
             const code = document.getElementById('input-room-code').value.trim().toUpperCase();
-            if (!code) {
-                showToast('⚠️ 請先輸入房間碼！');
-                return;
-            }
+            if (!code) { showToast('⚠️ 請先輸入房間碼！'); return; }
             state.roomCode = code;
             state.role = 'player';
             saveSettings();
@@ -807,10 +580,7 @@
 
         function openAdminPasswordModal() {
             const code = document.getElementById('input-room-code').value.trim().toUpperCase();
-            if (!code) {
-                showToast('⚠️ 請先輸入房間碼！');
-                return;
-            }
+            if (!code) { showToast('⚠️ 請先輸入房間碼！'); return; }
             const pwdInput = document.getElementById('input-admin-password');
             pwdInput.value = '';
             document.getElementById('admin-pwd-error').classList.add('hidden');
@@ -818,9 +588,7 @@
             setTimeout(() => pwdInput.focus(), 100);
         }
 
-        function closeAdminPasswordModal() {
-            document.getElementById('modal-admin-password').classList.add('hidden');
-        }
+        function closeAdminPasswordModal() { document.getElementById('modal-admin-password').classList.add('hidden'); }
 
         function verifyAdminPassword() {
             const entered = document.getElementById('input-admin-password').value.trim();
@@ -847,43 +615,28 @@
         }
 
         function backToRoleSelect() {
-            state.isPlaying = false;
-            state.isStandby = false;
-            state.isCountdown = false;
-            clearInterval(state.timerInterval);
-            clearInterval(state.cooldownUiInterval);
-            clearInterval(state.countdown321Timer);
+            state.isPlaying = false; state.isStandby = false; state.isCountdown = false;
+            clearInterval(state.timerInterval); clearInterval(state.cooldownUiInterval); clearInterval(state.countdown321Timer);
             stopNativeQrScanner();
-            if (state.peer) {
-                try { state.peer.destroy(); } catch (e) {}
-                state.peer = null;
-            }
+            if (state.peer) { try { state.peer.destroy(); } catch (e) {} state.peer = null; }
             state.role = 'none';
             switchView('view-role-select');
         }
 
-        // ==========================================
-        // 2.5 PeerJS 跨裝置即時連線同步（含重回待機與清除舊勝利狀態）
-        // ==========================================
         function initP2PRoomSync() {
             if (typeof Peer === 'undefined') return;
             if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
-
             const badge = document.getElementById('cloud-status-badge');
-            const hostPeerId = `cc-qrbattle-v38-room-${state.roomCode}-admin`;
+            const hostPeerId = `cc-qrbattle-v39-room-${state.roomCode}-admin`;
 
             try {
                 if (state.role === 'admin') {
+                    state.roomMeta.teams = state.teams;
                     state.roomMeta.rules = {
-                        matchMode: state.matchMode,
-                        duration: state.duration,
-                        cooldownMode: state.cooldownMode,
-                        cooldownSec: state.cooldownSec,
-                        strictMode: state.strictMode,
-                        targetHits: state.targetHits
+                        matchMode: state.matchMode, duration: state.duration, cooldownMode: state.cooldownMode,
+                        cooldownSec: state.cooldownSec, strictMode: state.strictMode, targetHits: state.targetHits
                     };
                     state.roomMeta.secretClue = state.secretClue;
-
                     const peer = new Peer(hostPeerId);
                     state.peer = peer;
                     peer.on('open', () => {
@@ -891,10 +644,7 @@
                         showToast(`👑 管理機房間 ${state.roomCode} 已開啟`);
                     });
                     peer.on('error', (err) => {
-                        console.warn('P2P Admin warning:', err);
-                        if (err.type === 'unavailable-id') {
-                            showToast('⚠️ 此房間已有另一部管理機在線！');
-                        }
+                        if (err.type === 'unavailable-id') showToast('⚠️ 此房間已有另一部管理機在線！');
                     });
                     peer.on('connection', (conn) => {
                         state.clientConns[conn.peer] = conn;
@@ -905,12 +655,8 @@
                                 renderAdminDashboard();
                             }
                         });
-                        conn.on('open', () => {
-                            conn.send({ type: 'ROOM_META', payload: state.roomMeta });
-                        });
-                        conn.on('close', () => {
-                            delete state.clientConns[conn.peer];
-                        });
+                        conn.on('open', () => { conn.send({ type: 'ROOM_META', payload: state.roomMeta }); });
+                        conn.on('close', () => { delete state.clientConns[conn.peer]; });
                     });
                 } else if (state.role === 'player') {
                     const peer = new Peer();
@@ -923,25 +669,26 @@
                             showToast(`✅ 已成功連入房間 ${state.roomCode} 管理機！`);
                         });
                         conn.on('data', (msg) => {
-                            if (msg && msg.type === 'ROOM_META' && msg.payload) {
-                                handleIncomingRoomMetaFromAdmin(msg.payload);
-                            }
+                            if (msg && msg.type === 'ROOM_META' && msg.payload) handleIncomingRoomMetaFromAdmin(msg.payload);
                         });
                     });
-                    peer.on('error', (err) => {
-                        console.warn('P2P Player warning:', err);
-                    });
                 }
-            } catch (e) {
-                console.warn('P2P init fallback:', e);
-            }
+            } catch (e) {}
         }
 
         function handleIncomingRoomMetaFromAdmin(data) {
             state.roomMeta = data;
             state.secretClue = data.secretClue || state.secretClue;
 
-            // 1. 同步管理機下發的最新賽制與參數
+            if (Array.isArray(data.teams) && data.teams.length >= 2) {
+                if (JSON.stringify(state.teams) !== JSON.stringify(data.teams)) {
+                    state.teams = data.teams;
+                    if (!state.teams.some(t => t.id === state.myTeamId)) state.myTeamId = state.teams[0].id;
+                    renderTeamSelector();
+                    updateSetupTargetBanner();
+                }
+            }
+
             if (data.rules) {
                 const modeChanged = state.matchMode !== data.rules.matchMode;
                 state.matchMode = data.rules.matchMode || 'paired';
@@ -950,11 +697,7 @@
                 state.cooldownSec = data.rules.cooldownSec || 3.0;
                 state.strictMode = data.rules.strictMode || 'strict';
                 state.targetHits = data.rules.targetHits || 5;
-
-                if (modeChanged) {
-                    renderTeamSelector();
-                    updateSetupTargetBanner();
-                }
+                if (modeChanged) { renderTeamSelector(); updateSetupTargetBanner(); }
                 if (!state.isPlaying) {
                     const timerEl = document.getElementById('battle-timer');
                     if (timerEl) timerEl.textContent = state.duration.toFixed(1);
@@ -963,7 +706,6 @@
                 }
             }
 
-            // 2. 檢查全場重置指令
             if (data.resetVersion > state.lastResetVersion) {
                 state.lastResetVersion = data.resetVersion;
                 resetLocalRoundData();
@@ -971,33 +713,24 @@
                 showToast('🔄 管理機已重置全場分數與狀態！');
             }
 
-            // 3. 檢查本隊所屬組別是否收到管理員的「重回待機」或「開賽 / 結束」指令
             const myTeam = getTeamById(state.myTeamId);
-            const myPairId = myTeam ? (myTeam.pairId || 'A') : 'A';
+            const myPairId = myTeam ? (myTeam.pairId || 'G1') : 'G1';
             const pairInfo = data.pairStatus && data.pairStatus[myPairId];
 
             if (pairInfo) {
-                // 優先檢查「重回待機」指令
                 if (pairInfo.standbyToken && pairInfo.standbyToken > state.lastHandledStandbyToken) {
                     state.lastHandledStandbyToken = pairInfo.standbyToken;
-                    clearInterval(state.timerInterval);
-                    clearInterval(state.cooldownUiInterval);
-                    clearInterval(state.countdown321Timer);
+                    clearInterval(state.timerInterval); clearInterval(state.cooldownUiInterval); clearInterval(state.countdown321Timer);
                     resetLocalRoundData();
                     enterBattleStandby(false);
                     showToast('🔄 管理員已將本組切回鏡頭待機室！');
                     return;
                 }
-
-                // 檢查「啟動此組 (3,2,1)」指令
                 if (pairInfo.state === 'running' && pairInfo.startToken > state.lastHandledStartToken) {
                     state.lastHandledStartToken = pairInfo.startToken;
-                    if (pairInfo.duration) {
-                        state.duration = pairInfo.duration;
-                    }
+                    if (pairInfo.duration) state.duration = pairInfo.duration;
                     resetLocalRoundData();
-                    const battleView = document.getElementById('view-battle');
-                    if (battleView.classList.contains('hidden')) {
+                    if (document.getElementById('view-battle').classList.contains('hidden')) {
                         enterBattleStandby(true);
                     } else {
                         triggerLocalCountdownAndStart();
@@ -1007,27 +740,20 @@
                     finishBattle();
                 }
             }
-
-            // 4. 檢查頒發秘密提示（僅當本隊目前確實在 winners 名單內才解鎖）
             checkIfMyTeamWonFromAdmin();
         }
 
         function resetLocalRoundData() {
-            state.score = 0;
-            state.ignoredScans = 0;
-            state.hitCountsByTeam = {};
-            state.teamCooldowns = {};
-            state.globalCooldownUntil = 0;
+            state.score = 0; state.ignoredScans = 0; state.hitCountsByTeam = {}; state.teamCooldowns = {}; state.globalCooldownUntil = 0;
             const scoreEl = document.getElementById('battle-score');
             if (scoreEl) scoreEl.textContent = '0';
         }
 
         function broadcastP2PRoomMeta() {
             if (state.role !== 'admin') return;
+            state.roomMeta.teams = state.teams;
             Object.values(state.clientConns).forEach(conn => {
-                if (conn && conn.open) {
-                    try { conn.send({ type: 'ROOM_META', payload: state.roomMeta }); } catch (e) {}
-                }
+                if (conn && conn.open) { try { conn.send({ type: 'ROOM_META', payload: state.roomMeta }); } catch (e) {} }
             });
         }
 
@@ -1035,16 +761,10 @@
             if (state.role !== 'player') return;
             const myTeam = getTeamById(state.myTeamId);
             const payload = {
-                deviceId: DEVICE_ID,
-                teamId: state.myTeamId,
-                teamName: myTeam ? myTeam.name : state.myTeamId,
-                pairId: myTeam ? (myTeam.pairId || 'A') : 'A',
-                score: state.score,
-                ignoredScans: state.ignoredScans,
-                status: statusStr,
-                updatedAt: Date.now()
+                deviceId: DEVICE_ID, teamId: state.myTeamId, teamName: myTeam ? myTeam.name : state.myTeamId,
+                pairId: myTeam ? (myTeam.pairId || 'G1') : 'G1', score: state.score, ignoredScans: state.ignoredScans,
+                status: statusStr, updatedAt: Date.now()
             };
-
             if (state.hostConn && state.hostConn.open) {
                 try { state.hostConn.send({ type: 'PLAYER_SYNC', payload }); } catch (e) {}
             }
@@ -1054,166 +774,141 @@
             if (state.role !== 'player') return;
             const isWinner = Boolean(state.roomMeta.winners && state.roomMeta.winners[state.myTeamId]);
             const resView = document.getElementById('view-result');
-
             if (isWinner) {
                 if (!resView.classList.contains('hidden')) {
                     const wasLocked = !document.getElementById('clue-locked-state').classList.contains('hidden');
                     unlockSecretClue();
                     if (wasLocked) {
-                        playVictorySound();
-                        triggerVibration([150, 60, 200]);
+                        playVictorySound(); triggerVibration([150, 60, 200]);
                         showToast('🏆 管理機已判定本隊勝出並頒發提示！');
                     }
                 } else if (!state.isPlaying && !state.isCountdown && !state.isStandby) {
-                    renderResultCard();
-                    unlockSecretClue();
-                    switchView('view-result');
-                    playVictorySound();
+                    renderResultCard(); unlockSecretClue(); switchView('view-result'); playVictorySound();
                     showToast('🏆 管理機已判定本隊勝出並頒發提示！');
                 }
-            } else {
-                // 若管理員已重置該組勝利狀態，確保結算頁不會殘留舊解鎖畫面
-                if (!resView.classList.contains('hidden')) {
-                    lockSecretClue();
-                }
+            } else if (!resView.classList.contains('hidden')) {
+                lockSecretClue();
             }
         }
 
-        // ==========================================
-        // 3. 管理機專屬邏輯：重回待機、開賽、清除舊勝利紀錄
-        // ==========================================
+        function getNextPairNumber() {
+            const existingNums = state.teams.map(t => parseInt((t.pairId || 'G1').replace(/\D/g, ''), 10) || 1);
+            return existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
+        }
+
+        function addNewPairAndSync(refreshPrintModal = false) {
+            const nextNum = getNextPairNumber();
+            const pairId = `G${nextNum}`;
+            const idxA = (nextNum - 1) * 2;
+            const idxB = idxA + 1;
+            let teamA, teamB;
+            if (idxB < BASE_COLOR_PALETTE.length) {
+                const cA = BASE_COLOR_PALETTE[idxA], cB = BASE_COLOR_PALETTE[idxB];
+                teamA = { id: cA.id, name: cA.name, colorId: cA.id, pairId, opponentId: cB.id };
+                teamB = { id: cB.id, name: cB.name, colorId: cB.id, pairId, opponentId: cA.id };
+            } else {
+                const cA = BASE_COLOR_PALETTE[idxA % BASE_COLOR_PALETTE.length], cB = BASE_COLOR_PALETTE[idxB % BASE_COLOR_PALETTE.length];
+                const idA = `G${nextNum}_A`, idB = `G${nextNum}_B`;
+                teamA = { id: idA, name: `第${nextNum}組 A隊`, colorId: cA.id, pairId, opponentId: idB };
+                teamB = { id: idB, name: `第${nextNum}組 B隊`, colorId: cB.id, pairId, opponentId: idA };
+            }
+            state.teams.push(teamA, teamB);
+            saveSettings(); broadcastP2PRoomMeta();
+            if (state.role === 'admin') renderAdminDashboard();
+            if (refreshPrintModal || !document.getElementById('modal-print-qr').classList.contains('hidden')) renderPrintPreviewGrid();
+            renderTeamSelector(); updateSetupTargetBanner();
+            playBeep(680, 0.08, 'sine');
+            showToast(`✅ 已新增對戰組 ${nextNum}：${teamA.name} vs ${teamB.name}`);
+        }
+
+        function removePair(pairId) {
+            const pairKeys = [...new Set(state.teams.map(t => t.pairId || 'G1'))];
+            if (pairKeys.length <= 1) { showToast('⚠️ 至少需要保留 1 組對戰！'); return; }
+            state.teams = state.teams.filter(t => (t.pairId || 'G1') !== pairId);
+            if (!state.teams.some(t => t.id === state.myTeamId)) state.myTeamId = state.teams[0].id;
+            saveSettings(); broadcastP2PRoomMeta(); renderAdminDashboard(); renderTeamSelector(); updateSetupTargetBanner();
+            playBeep(420, 0.08, 'sine'); showToast(`🗑️ 已移除該對戰組`);
+        }
+
         function clearPairWinnersAndScores(pairId) {
-            // 清除該組所有隊伍的上一局勝利狀態
-            state.teams.forEach(t => {
-                if ((t.pairId || 'A') === pairId && state.roomMeta.winners) {
-                    delete state.roomMeta.winners[t.id];
-                }
-            });
-            // 清除管理台暫存的該組裝置舊分數
-            Object.values(state.p2pDevicesMap).forEach(dev => {
-                if ((dev.pairId || 'A') === pairId) {
-                    dev.score = 0;
-                    dev.ignoredScans = 0;
-                }
-            });
+            state.teams.forEach(t => { if ((t.pairId || 'G1') === pairId && state.roomMeta.winners) delete state.roomMeta.winners[t.id]; });
+            Object.values(state.p2pDevicesMap).forEach(dev => { if ((dev.pairId || 'G1') === pairId) { dev.score = 0; dev.ignoredScans = 0; } });
             state.allRoomDevices = Object.values(state.p2pDevicesMap);
         }
 
         function resetPairToStandby(pairId) {
             if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
             clearPairWinnersAndScores(pairId);
-
-            const newStandbyToken = Date.now();
             state.roomMeta.pairStatus[pairId] = {
-                state: 'idle',
-                startToken: (state.roomMeta.pairStatus[pairId]?.startToken || 0),
-                standbyToken: newStandbyToken,
-                duration: state.duration
+                state: 'idle', startToken: (state.roomMeta.pairStatus[pairId]?.startToken || 0),
+                standbyToken: Date.now(), duration: state.duration
             };
-
-            Object.values(state.p2pDevicesMap).forEach(dev => {
-                if ((dev.pairId || 'A') === pairId) {
-                    dev.status = 'ready';
-                }
-            });
+            Object.values(state.p2pDevicesMap).forEach(dev => { if ((dev.pairId || 'G1') === pairId) dev.status = 'ready'; });
             state.allRoomDevices = Object.values(state.p2pDevicesMap);
-
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playBeep(600, 0.12, 'sine');
-            showToast(`🔄 已指令【對戰組 ${pairId}】清空舊局並重回待機室！`);
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playBeep(600, 0.12, 'sine');
+            showToast(`🔄 已指令【對戰組 ${pairId.replace('G', '')}】清空舊局並重回待機室！`);
         }
 
         function resetAllPairsToStandby() {
-            const pairKeys = [...new Set(state.teams.map(t => t.pairId || 'A'))];
+            const pairKeys = [...new Set(state.teams.map(t => t.pairId || 'G1'))];
             const newStandbyToken = Date.now();
             state.roomMeta.winners = {};
             if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
-
             pairKeys.forEach(pKey => {
                 clearPairWinnersAndScores(pKey);
                 state.roomMeta.pairStatus[pKey] = {
-                    state: 'idle',
-                    startToken: (state.roomMeta.pairStatus[pKey]?.startToken || 0),
-                    standbyToken: newStandbyToken,
-                    duration: state.duration
+                    state: 'idle', startToken: (state.roomMeta.pairStatus[pKey]?.startToken || 0),
+                    standbyToken: newStandbyToken, duration: state.duration
                 };
             });
-
-            Object.values(state.p2pDevicesMap).forEach(dev => {
-                dev.score = 0;
-                dev.ignoredScans = 0;
-                dev.status = 'ready';
-            });
+            Object.values(state.p2pDevicesMap).forEach(dev => { dev.score = 0; dev.ignoredScans = 0; dev.status = 'ready'; });
             state.allRoomDevices = Object.values(state.p2pDevicesMap);
-
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playBeep(600, 0.14, 'sine');
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playBeep(600, 0.14, 'sine');
             showToast('🔄 已指令全場所有組別清空分數並重回待機室！');
         }
 
         function startPairWithCountdown(pairId) {
             if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
-            // 啟動新一局時，自動清除該組上一局的勝出頒獎與分數
             clearPairWinnersAndScores(pairId);
-
-            const newToken = Date.now();
             state.roomMeta.pairStatus[pairId] = {
-                state: 'running',
-                startToken: newToken,
-                standbyToken: (state.roomMeta.pairStatus[pairId]?.standbyToken || 0),
-                duration: state.duration
+                state: 'running', startToken: Date.now(),
+                standbyToken: (state.roomMeta.pairStatus[pairId]?.standbyToken || 0), duration: state.duration
             };
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playBeep(880, 0.15, 'triangle');
-            showToast(`🚀 已向【對戰組 ${pairId}】發送 3, 2, 1 開戰指令！`);
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playBeep(880, 0.15, 'triangle');
+            showToast(`🚀 已向【對戰組 ${pairId.replace('G', '')}】發送 3, 2, 1 開戰指令！`);
         }
 
         function stopPairBattle(pairId) {
             if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
             state.roomMeta.pairStatus[pairId] = {
-                state: 'stopped',
-                startToken: (state.roomMeta.pairStatus[pairId]?.startToken || 0),
+                state: 'stopped', startToken: (state.roomMeta.pairStatus[pairId]?.startToken || 0),
                 standbyToken: (state.roomMeta.pairStatus[pairId]?.standbyToken || 0)
             };
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playBeep(320, 0.2, 'sawtooth');
-            showToast(`⏹️ 已強制結束【對戰組 ${pairId}】！`);
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playBeep(320, 0.2, 'sawtooth');
+            showToast(`⏹️ 已強制結束【對戰組 ${pairId.replace('G', '')}】！`);
         }
 
         function startAllPairsWithCountdown() {
-            const pairKeys = [...new Set(state.teams.map(t => t.pairId || 'A'))];
+            const pairKeys = [...new Set(state.teams.map(t => t.pairId || 'G1'))];
             const newToken = Date.now();
             state.roomMeta.winners = {};
             if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
-
             pairKeys.forEach(pKey => {
                 clearPairWinnersAndScores(pKey);
                 state.roomMeta.pairStatus[pKey] = {
-                    state: 'running',
-                    startToken: newToken,
-                    standbyToken: (state.roomMeta.pairStatus[pKey]?.standbyToken || 0),
-                    duration: state.duration
+                    state: 'running', startToken: newToken,
+                    standbyToken: (state.roomMeta.pairStatus[pKey]?.standbyToken || 0), duration: state.duration
                 };
             });
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playVictorySound();
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playVictorySound();
             showToast('🔥 已向全場所有組別發送 3, 2, 1 同步開戰指令！');
         }
 
         function onAdminRulesChange() {
             saveSettings();
             state.roomMeta.rules = {
-                matchMode: state.matchMode,
-                duration: state.duration,
-                cooldownMode: state.cooldownMode,
-                cooldownSec: state.cooldownSec,
-                strictMode: state.strictMode,
-                targetHits: state.targetHits
+                matchMode: state.matchMode, duration: state.duration, cooldownMode: state.cooldownMode,
+                cooldownSec: state.cooldownSec, strictMode: state.strictMode, targetHits: state.targetHits
             };
             broadcastP2PRoomMeta();
             showToast('✅ 對戰參數已更新並同步給所有參加者');
@@ -1221,41 +916,27 @@
 
         function saveAdminClueToCloud() {
             const text = document.getElementById('input-secret-clue').value.trim();
-            state.secretClue = text;
-            state.roomMeta.secretClue = text;
-            saveSettings();
-            broadcastP2PRoomMeta();
+            state.secretClue = text; state.roomMeta.secretClue = text;
+            saveSettings(); broadcastP2PRoomMeta();
             showToast('💾 秘密提示已同步更新');
         }
 
         function awardClueToTeam(teamId) {
             const team = getTeamById(teamId);
             const currentClue = document.getElementById('input-secret-clue').value.trim() || state.secretClue;
-            const updatedWinners = { ...(state.roomMeta.winners || {}), [teamId]: true };
             state.roomMeta.secretClue = currentClue;
-            state.roomMeta.winners = updatedWinners;
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playVictorySound();
+            state.roomMeta.winners = { ...(state.roomMeta.winners || {}), [teamId]: true };
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playVictorySound();
             showToast(`🏆 已將秘密提示發送給【${team ? team.name : teamId}】！`);
         }
 
         function resetRoomScores() {
-            const nextVer = (state.roomMeta.resetVersion || 1) + 1;
             state.roomMeta.winners = {};
-            state.roomMeta.resetVersion = nextVer;
-            Object.keys(state.roomMeta.pairStatus || {}).forEach(k => {
-                state.roomMeta.pairStatus[k].state = 'idle';
-            });
-            Object.values(state.p2pDevicesMap).forEach(d => {
-                d.score = 0;
-                d.ignoredScans = 0;
-                d.status = 'lobby';
-            });
+            state.roomMeta.resetVersion = (state.roomMeta.resetVersion || 1) + 1;
+            Object.keys(state.roomMeta.pairStatus || {}).forEach(k => { state.roomMeta.pairStatus[k].state = 'idle'; });
+            Object.values(state.p2pDevicesMap).forEach(d => { d.score = 0; d.ignoredScans = 0; d.status = 'lobby'; });
             state.allRoomDevices = Object.values(state.p2pDevicesMap);
-            broadcastP2PRoomMeta();
-            renderAdminDashboard();
-            playBeep(520, 0.12, 'sine');
+            broadcastP2PRoomMeta(); renderAdminDashboard(); playBeep(520, 0.12, 'sine');
             showToast('🔄 已清空全場分數並重置開賽狀態！');
         }
 
@@ -1263,42 +944,32 @@
             const container = document.getElementById('admin-pairs-container');
             const feedEl = document.getElementById('admin-live-feed');
             const countEl = document.getElementById('admin-device-count');
+            const totalPairsLabel = document.getElementById('admin-total-pairs-label');
 
-            const teamTotals = {};
-            const teamDevicesCount = {};
-            const teamReadyCount = {};
-            state.teams.forEach(t => {
-                teamTotals[t.id] = 0;
-                teamDevicesCount[t.id] = 0;
-                teamReadyCount[t.id] = 0;
-            });
+            const pairs = {};
+            state.teams.forEach(t => { const pKey = t.pairId || 'G1'; if (!pairs[pKey]) pairs[pKey] = []; pairs[pKey].push(t); });
+            const pairEntries = Object.entries(pairs);
+            if (totalPairsLabel) totalPairsLabel.textContent = `目前共有 ${pairEntries.length} 組（${state.teams.length} 支隊伍）`;
 
+            const teamTotals = {}, teamDevicesCount = {}, teamReadyCount = {};
+            state.teams.forEach(t => { teamTotals[t.id] = 0; teamDevicesCount[t.id] = 0; teamReadyCount[t.id] = 0; });
             state.allRoomDevices.forEach(dev => {
                 if (teamTotals[dev.teamId] !== undefined) {
                     teamTotals[dev.teamId] += (dev.score || 0);
                     teamDevicesCount[dev.teamId] += 1;
-                    if (dev.status === 'ready') {
-                        teamReadyCount[dev.teamId] += 1;
-                    }
+                    if (dev.status === 'ready') teamReadyCount[dev.teamId] += 1;
                 }
             });
 
             countEl.textContent = `${state.allRoomDevices.length} 部對戰機連線中`;
-
-            const adminModeEl = document.getElementById('admin-view-mode');
-            const viewMode = adminModeEl ? adminModeEl.value : 'paired';
+            const viewMode = document.getElementById('admin-view-mode')?.value || 'paired';
 
             if (viewMode === 'ffa') {
                 const rankedTeams = [...state.teams].sort((a, b) => (teamTotals[b.id] || 0) - (teamTotals[a.id] || 0));
                 const topScore = Math.max(0, ...rankedTeams.map(t => teamTotals[t.id] || 0));
-
                 const ffaCardsHtml = rankedTeams.map((team, idx) => {
-                    const color = getColorMeta(team.colorId);
-                    const score = teamTotals[team.id] || 0;
-                    const devNum = teamDevicesCount[team.id] || 0;
-                    const isLeading = topScore > 0 && score === topScore;
-                    const isAwarded = state.roomMeta.winners && state.roomMeta.winners[team.id];
-
+                    const color = getColorMeta(team.colorId), score = teamTotals[team.id] || 0, devNum = teamDevicesCount[team.id] || 0;
+                    const isLeading = topScore > 0 && score === topScore, isAwarded = state.roomMeta.winners && state.roomMeta.winners[team.id];
                     return `
                         <div class="p-3.5 rounded-2xl border-2 ${isLeading ? 'border-cyber-yellow bg-slate-950 shadow-lg' : `${color.borderClass} bg-slate-950/80`} flex flex-col justify-between gap-2">
                             <div class="flex items-center justify-between">
@@ -1313,52 +984,22 @@
                                 <span class="text-[10px] text-slate-400">${devNum} 機在線</span>
                                 <span class="font-cyber text-2xl font-black ${color.textClass}">${score} 分</span>
                             </div>
-                            <button type="button" onclick="awardClueToTeam('${team.id}')"
-                                class="w-full py-1.5 rounded-xl text-[11px] font-black transition ${
-                                    isAwarded ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300' : 'bg-cyber-yellow text-slate-950 hover:brightness-110'
-                                }">
-                                ${isAwarded ? '✅ 已發送提示' : '🏆 頒發提示'}
-                            </button>
-                        </div>
-                    `;
+                            <button type="button" onclick="awardClueToTeam('${team.id}')" class="w-full py-1.5 rounded-xl text-[11px] font-black transition ${isAwarded ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300' : 'bg-cyber-yellow text-slate-950 hover:brightness-110'}">${isAwarded ? '✅ 已發送提示' : '🏆 頒發提示'}</button>
+                        </div>`;
                 }).join('');
-
-                container.innerHTML = `
-                    <div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-black text-white">🔥 全場混戰即時總排行榜</h3>
-                            <span class="text-[11px] text-cyber-cyan font-bold">依總擊中數排名</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2.5">${ffaCardsHtml}</div>
-                    </div>
-                `;
+                container.innerHTML = `<div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3"><div class="flex items-center justify-between"><h3 class="text-sm font-black text-white">🔥 全場混戰即時總排行榜</h3><span class="text-[11px] text-cyber-cyan font-bold">依總擊中數排名</span></div><div class="grid grid-cols-2 gap-2.5">${ffaCardsHtml}</div></div>`;
             } else {
-                const pairs = {};
-                state.teams.forEach(t => {
-                    const pKey = t.pairId || 'A';
-                    if (!pairs[pKey]) pairs[pKey] = [];
-                    pairs[pKey].push(t);
-                });
-
-                const pairNames = {
-                    'A': '⚔️ 對戰組 1：黃隊 vs 藍隊',
-                    'B': '⚔️ 對戰組 2：紅隊 vs 綠隊',
-                    'C': '⚔️ 對戰組 3：紫隊 vs 橙隊'
-                };
-
-                container.innerHTML = Object.entries(pairs).map(([pKey, pairTeams]) => {
+                container.innerHTML = pairEntries.map(([pKey, pairTeams]) => {
+                    const groupNum = pKey.replace(/\D/g, '') || '1';
+                    const titleText = `⚔️ 對戰組 ${groupNum}：${pairTeams.map(t => t.name.split(' ')[0]).join(' vs ')}`;
                     const maxScore = Math.max(...pairTeams.map(t => teamTotals[t.id] || 0));
                     const isTie = maxScore > 0 && pairTeams.filter(t => (teamTotals[t.id] || 0) === maxScore).length > 1;
                     const pState = (state.roomMeta.pairStatus && state.roomMeta.pairStatus[pKey]?.state) || 'idle';
 
                     const teamsHtml = pairTeams.map(team => {
-                        const color = getColorMeta(team.colorId);
-                        const score = teamTotals[team.id] || 0;
-                        const devNum = teamDevicesCount[team.id] || 0;
-                        const readyNum = teamReadyCount[team.id] || 0;
-                        const isLeading = maxScore > 0 && score === maxScore && !isTie;
-                        const isAwarded = state.roomMeta.winners && state.roomMeta.winners[team.id];
-
+                        const color = getColorMeta(team.colorId), score = teamTotals[team.id] || 0;
+                        const devNum = teamDevicesCount[team.id] || 0, readyNum = teamReadyCount[team.id] || 0;
+                        const isLeading = maxScore > 0 && score === maxScore && !isTie, isAwarded = state.roomMeta.winners && state.roomMeta.winners[team.id];
                         return `
                             <div class="p-3.5 rounded-2xl border-2 ${isLeading ? 'border-cyber-yellow bg-slate-950 shadow-lg shadow-cyber-yellow/10' : `${color.borderClass} bg-slate-950/80`} flex flex-col justify-between gap-2.5">
                                 <div class="flex items-center justify-between">
@@ -1371,58 +1012,35 @@
                                     </div>
                                     ${isLeading ? '<span class="px-2 py-0.5 rounded-full bg-cyber-yellow text-slate-950 text-[10px] font-black shrink-0">👑 領先</span>' : ''}
                                 </div>
-
                                 <div class="flex items-baseline justify-between bg-slate-900 px-3 py-2 rounded-xl">
                                     <span class="text-[11px] text-slate-400 font-bold">有效掃描</span>
                                     <span class="font-cyber text-3xl font-black ${color.textClass}">${score}</span>
                                 </div>
-
-                                <button type="button" onclick="awardClueToTeam('${team.id}')"
-                                    class="w-full py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1 ${
-                                        isAwarded
-                                        ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300'
-                                        : 'bg-gradient-to-r from-cyber-yellow to-amber-500 text-slate-950 hover:brightness-110 shadow'
-                                    }">
-                                    ${isAwarded ? '✅ 已頒發提示給此隊' : '🏆 判定勝出並發送提示'}
-                                </button>
-                            </div>
-                        `;
+                                <button type="button" onclick="awardClueToTeam('${team.id}')" class="w-full py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1 ${isAwarded ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300' : 'bg-gradient-to-r from-cyber-yellow to-amber-500 text-slate-950 hover:brightness-110 shadow'}">${isAwarded ? '✅ 已頒發提示給此隊' : '🏆 判定勝出並發送提示'}</button>
+                            </div>`;
                     }).join('');
 
                     return `
                         <div class="bg-slate-900/95 rounded-3xl p-4 border ${pState === 'running' ? 'border-emerald-400/70' : 'border-slate-800'} shadow-xl space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h3 class="text-sm font-black text-white">${pairNames[pKey] || `對戰組 ${pKey}`}</h3>
-                                    <span class="text-[11px] font-bold ${pState === 'running' ? 'text-emerald-400' : 'text-slate-400'}">
-                                        ${pState === 'running' ? '🔥 對戰進行中！' : (pState === 'stopped' ? '⏹️ 本局已結束' : '⏳ 待機準備中')}
-                                    </span>
+                                    <h3 class="text-sm font-black text-white">${titleText}</h3>
+                                    <span class="text-[11px] font-bold ${pState === 'running' ? 'text-emerald-400' : 'text-slate-400'}">${pState === 'running' ? '🔥 對戰進行中！' : (pState === 'stopped' ? '⏹️ 本局已結束' : '⏳ 待機準備中')}</span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <button type="button" onclick="resetPairToStandby('${pKey}')"
-                                        class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyber-cyan/50 text-cyber-cyan text-xs font-bold active:scale-95 transition">
-                                        🔄 重回待機
-                                    </button>
-                                    <button type="button" onclick="startPairWithCountdown('${pKey}')"
-                                        class="px-3 py-2 rounded-xl bg-gradient-to-r from-cyber-cyan to-emerald-400 hover:brightness-110 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition">
-                                        🚀 啟動 (3,2,1)
-                                    </button>
-                                    ${pState === 'running' ? `
-                                        <button type="button" onclick="stopPairBattle('${pKey}')"
-                                            class="px-2.5 py-2 rounded-xl bg-red-600/80 hover:bg-red-500 text-white text-xs font-bold transition">
-                                            ⏹️ 結束
-                                        </button>
-                                    ` : ''}
+                                    <button type="button" onclick="resetPairToStandby('${pKey}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyber-cyan/50 text-cyber-cyan text-xs font-bold active:scale-95 transition">🔄 重回待機</button>
+                                    <button type="button" onclick="startPairWithCountdown('${pKey}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyber-cyan to-emerald-400 hover:brightness-110 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition">🚀 啟動 (3,2,1)</button>
+                                    ${pState === 'running' ? `<button type="button" onclick="stopPairBattle('${pKey}')" class="px-2.5 py-1.5 rounded-xl bg-red-600/80 hover:bg-red-500 text-white text-xs font-bold transition">⏹️ 結束</button>` : ''}
+                                    ${pairEntries.length > 1 ? `<button type="button" onclick="removePair('${pKey}')" class="px-2 py-1.5 rounded-xl bg-slate-950 hover:bg-red-950/70 border border-slate-700 text-slate-400 hover:text-red-400 text-xs font-bold transition" title="刪除此對戰組">✕</button>` : ''}
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2.5">${teamsHtml}</div>
-                        </div>
-                    `;
+                        </div>`;
                 }).join('');
             }
 
             if (state.allRoomDevices.length === 0) {
-                feedEl.innerHTML = '<div class="text-center py-4 text-slate-500">尚未有對戰機連入房間「' + state.roomCode + '」...</div>';
+                feedEl.innerHTML = `<div class="text-center py-4 text-slate-500">尚未有對戰機連入房間「${state.roomCode}」...</div>`;
             } else {
                 const sorted = [...state.allRoomDevices].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
                 feedEl.innerHTML = sorted.map(dev => {
@@ -1430,35 +1048,17 @@
                     if (dev.status === 'ready') statusBadge = '<span class="text-cyber-cyan font-bold">📷 鏡頭待機就緒</span>';
                     if (dev.status === 'playing') statusBadge = '<span class="text-emerald-400 font-bold">● 對戰掃描中</span>';
                     if (dev.status === 'finished') statusBadge = '<span class="text-cyber-yellow font-bold">■ 已結束結算</span>';
-                    return `
-                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-white">${dev.teamName || dev.teamId}</span>
-                                <span class="text-[10px] text-slate-500 font-cyber">(${dev.deviceId})</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                ${statusBadge}
-                                <span class="font-cyber font-black text-cyber-cyan">${dev.score || 0} 分</span>
-                            </div>
-                        </div>
-                    `;
+                    return `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80"><div class="flex items-center gap-2"><span class="font-bold text-white">${dev.teamName || dev.teamId}</span><span class="text-[10px] text-slate-500 font-cyber">(${dev.deviceId})</span></div><div class="flex items-center gap-3">${statusBadge}<span class="font-cyber font-black text-cyber-cyan">${dev.score || 0} 分</span></div></div>`;
                 }).join('');
             }
         }
 
-        // ==========================================
-        // 4. 設定存取與選隊 UI
-        // ==========================================
         function loadSavedState() {
             try {
-                const saved = localStorage.getItem('cc_qr_battle_v38');
+                const saved = localStorage.getItem('cc_qr_battle_v39');
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed.teams) && parsed.teams.length >= 2) {
-                        state.teams = parsed.teams;
-                    } else {
-                        initDefaultTeams();
-                    }
+                    state.teams = (Array.isArray(parsed.teams) && parsed.teams.length >= 2) ? parsed.teams : initDefaultTeams(true);
                     state.roomCode = parsed.roomCode || '8888';
                     state.myTeamId = parsed.myTeamId || 'YELLOW';
                     state.matchMode = parsed.matchMode || 'paired';
@@ -1469,95 +1069,54 @@
                     state.targetHits = parsed.targetHits || 5;
                     state.secretClue = parsed.secretClue || state.secretClue;
                     state.refereePin = parsed.refereePin !== undefined ? parsed.refereePin : '1234';
-                } else {
-                    initDefaultTeams();
-                }
-            } catch (e) {
-                initDefaultTeams();
-            }
-
-            if (!state.teams.some(t => t.id === state.myTeamId)) {
-                state.myTeamId = state.teams[0].id;
-            }
-
+                } else { initDefaultTeams(); }
+            } catch (e) { initDefaultTeams(); }
+            if (!state.teams.some(t => t.id === state.myTeamId)) state.myTeamId = state.teams[0].id;
             document.getElementById('input-room-code').value = state.roomCode;
-            const modeEl = document.getElementById('select-match-mode');
-            if (modeEl) modeEl.value = state.matchMode;
-            const timeEl = document.getElementById('input-custom-time');
-            if (timeEl) timeEl.value = state.duration;
+            if (document.getElementById('select-match-mode')) document.getElementById('select-match-mode').value = state.matchMode;
+            if (document.getElementById('input-custom-time')) document.getElementById('input-custom-time').value = state.duration;
             setDuration(state.duration, true);
-            const cdModeEl = document.getElementById('select-cooldown-mode');
-            if (cdModeEl) cdModeEl.value = state.cooldownMode;
-            const cdSecEl = document.getElementById('select-cooldown-sec');
-            if (cdSecEl) cdSecEl.value = state.cooldownSec.toFixed(1);
-            const strictEl = document.getElementById('select-strict-mode');
-            if (strictEl) strictEl.value = state.strictMode;
-            const hitsEl = document.getElementById('input-target-hits');
-            if (hitsEl) hitsEl.value = state.targetHits;
-            const clueEl = document.getElementById('input-secret-clue');
-            if (clueEl) clueEl.value = state.secretClue;
+            if (document.getElementById('select-cooldown-mode')) document.getElementById('select-cooldown-mode').value = state.cooldownMode;
+            if (document.getElementById('select-cooldown-sec')) document.getElementById('select-cooldown-sec').value = state.cooldownSec.toFixed(1);
+            if (document.getElementById('select-strict-mode')) document.getElementById('select-strict-mode').value = state.strictMode;
+            if (document.getElementById('input-target-hits')) document.getElementById('input-target-hits').value = state.targetHits;
+            if (document.getElementById('input-secret-clue')) document.getElementById('input-secret-clue').value = state.secretClue;
         }
 
-        function initDefaultTeams() {
-            state.teams = COLOR_PALETTE.slice(0, 4).map(c => ({
-                id: c.id,
-                name: c.name,
-                colorId: c.id,
-                pairId: c.pairId,
-                opponentId: c.opponentId
-            }));
+        function initDefaultTeams(returnArray = false) {
+            const arr = [
+                { id: 'YELLOW', name: '黃隊 YELLOW', colorId: 'YELLOW', pairId: 'G1', opponentId: 'BLUE' },
+                { id: 'BLUE',   name: '藍隊 BLUE',   colorId: 'BLUE',   pairId: 'G1', opponentId: 'YELLOW' },
+                { id: 'RED',    name: '紅隊 RED',    colorId: 'RED',    pairId: 'G2', opponentId: 'GREEN' },
+                { id: 'GREEN',  name: '綠隊 GREEN',  colorId: 'GREEN',  pairId: 'G2', opponentId: 'RED' }
+            ];
+            if (returnArray) return arr;
+            state.teams = arr;
         }
 
         function saveSettings() {
-            const modeEl = document.getElementById('select-match-mode');
-            if (modeEl) state.matchMode = modeEl.value;
-            const cdModeEl = document.getElementById('select-cooldown-mode');
-            if (cdModeEl) state.cooldownMode = cdModeEl.value;
-            const cdSecEl = document.getElementById('select-cooldown-sec');
-            if (cdSecEl) state.cooldownSec = parseFloat(cdSecEl.value) || 3.0;
-            const strictEl = document.getElementById('select-strict-mode');
-            if (strictEl) state.strictMode = strictEl.value;
-            const hitsEl = document.getElementById('input-target-hits');
-            if (hitsEl) state.targetHits = parseInt(hitsEl.value) || 5;
-            const clueInput = document.getElementById('input-secret-clue');
-            if (clueInput) state.secretClue = clueInput.value.trim();
-
+            if (document.getElementById('select-match-mode')) state.matchMode = document.getElementById('select-match-mode').value;
+            if (document.getElementById('select-cooldown-mode')) state.cooldownMode = document.getElementById('select-cooldown-mode').value;
+            if (document.getElementById('select-cooldown-sec')) state.cooldownSec = parseFloat(document.getElementById('select-cooldown-sec').value) || 3.0;
+            if (document.getElementById('select-strict-mode')) state.strictMode = document.getElementById('select-strict-mode').value;
+            if (document.getElementById('input-target-hits')) state.targetHits = parseInt(document.getElementById('input-target-hits').value) || 5;
+            if (document.getElementById('input-secret-clue')) state.secretClue = document.getElementById('input-secret-clue').value.trim();
             try {
-                localStorage.setItem('cc_qr_battle_v38', JSON.stringify({
-                    roomCode: state.roomCode,
-                    teams: state.teams,
-                    myTeamId: state.myTeamId,
-                    matchMode: state.matchMode,
-                    duration: state.duration,
-                    cooldownMode: state.cooldownMode,
-                    cooldownSec: state.cooldownSec,
-                    strictMode: state.strictMode,
-                    targetHits: state.targetHits,
-                    secretClue: state.secretClue,
-                    refereePin: state.refereePin
+                localStorage.setItem('cc_qr_battle_v39', JSON.stringify({
+                    roomCode: state.roomCode, teams: state.teams, myTeamId: state.myTeamId, matchMode: state.matchMode,
+                    duration: state.duration, cooldownMode: state.cooldownMode, cooldownSec: state.cooldownSec,
+                    strictMode: state.strictMode, targetHits: state.targetHits, secretClue: state.secretClue, refereePin: state.refereePin
                 }));
             } catch (e) {}
         }
 
-        function getColorMeta(colorId) {
-            return COLOR_PALETTE.find(c => c.id === colorId) || COLOR_PALETTE[0];
-        }
-
-        function getTeamById(teamId) {
-            return state.teams.find(t => t.id === teamId);
-        }
-
-        function getOpponentTeam(teamId) {
-            const team = getTeamById(teamId);
-            if (!team || !team.opponentId) return null;
-            return getTeamById(team.opponentId);
-        }
+        function getColorMeta(colorId) { return BASE_COLOR_PALETTE.find(c => c.id === colorId) || BASE_COLOR_PALETTE[0]; }
+        function getTeamById(teamId) { return state.teams.find(t => t.id === teamId); }
+        function getOpponentTeam(teamId) { const t = getTeamById(teamId); return (t && t.opponentId) ? getTeamById(t.opponentId) : null; }
 
         function updateSetupTargetBanner() {
-            const myTeam = getTeamById(state.myTeamId);
-            const badge = document.getElementById('setup-target-badge');
+            const myTeam = getTeamById(state.myTeamId), badge = document.getElementById('setup-target-badge');
             if (!myTeam || !badge) return;
-
             if (state.matchMode === 'paired') {
                 const oppTeam = getOpponentTeam(myTeam.id);
                 if (oppTeam) {
@@ -1575,29 +1134,14 @@
             const container = document.getElementById('team-selector-grid');
             if (!container) return;
             const pairs = {};
-            state.teams.forEach(t => {
-                const pKey = t.pairId || 'A';
-                if (!pairs[pKey]) pairs[pKey] = [];
-                pairs[pKey].push(t);
-            });
-
-            const pairNames = {
-                'A': '對戰組 1（黃隊 ⚔️ 藍隊）',
-                'B': '對戰組 2（紅隊 ⚔️ 綠隊）',
-                'C': '對戰組 3（紫隊 ⚔️ 橙隊）'
-            };
-
+            state.teams.forEach(t => { const pKey = t.pairId || 'G1'; if (!pairs[pKey]) pairs[pKey] = []; pairs[pKey].push(t); });
             container.innerHTML = Object.entries(pairs).map(([pKey, pairTeams]) => {
+                const groupNum = pKey.replace(/\D/g, '') || '1';
+                const groupTitle = `對戰組 ${groupNum}（${pairTeams.map(t => t.name.split(' ')[0]).join(' ⚔️ ')}）`;
                 const buttonsHtml = pairTeams.map(team => {
-                    const color = getColorMeta(team.colorId);
-                    const isSelected = team.id === state.myTeamId;
+                    const color = getColorMeta(team.colorId), isSelected = team.id === state.myTeamId;
                     return `
-                        <button type="button" onclick="selectMyTeam('${team.id}')"
-                            class="p-3.5 rounded-2xl border-2 text-left transition-all flex items-center justify-between relative overflow-hidden ${
-                                isSelected 
-                                ? `${color.bgClass} ${color.borderClass} shadow-lg scale-[1.02]` 
-                                : 'bg-slate-950/90 border-slate-800 hover:border-slate-600 opacity-80'
-                            }">
+                        <button type="button" onclick="selectMyTeam('${team.id}')" class="p-3.5 rounded-2xl border-2 text-left transition-all flex items-center justify-between relative overflow-hidden ${isSelected ? `${color.bgClass} ${color.borderClass} shadow-lg scale-[1.02]` : 'bg-slate-950/90 border-slate-800 hover:border-slate-600 opacity-80'}">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-lg shrink-0">${color.emoji}</span>
                                 <div class="min-w-0">
@@ -1606,57 +1150,28 @@
                                 </div>
                             </div>
                             ${isSelected ? '<span class="text-sm font-black text-white ml-1">✓</span>' : ''}
-                        </button>
-                    `;
+                        </button>`;
                 }).join('');
-
-                return `
-                    <div class="bg-slate-950/60 p-3 rounded-2xl border border-slate-800/90 space-y-2">
-                        <div class="flex items-center justify-between px-1">
-                            <span class="text-xs font-bold text-slate-300">${pairNames[pKey] || `對戰組 ${pKey}`}</span>
-                            <span class="text-[10px] text-cyber-cyan font-bold">${state.matchMode === 'paired' ? '1v1 互掃' : '混戰'}</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2.5">${buttonsHtml}</div>
-                    </div>
-                `;
+                return `<div class="bg-slate-950/60 p-3 rounded-2xl border border-slate-800/90 space-y-2"><div class="flex items-center justify-between px-1"><span class="text-xs font-bold text-slate-300">${groupTitle}</span><span class="text-[10px] text-cyber-cyan font-bold">${state.matchMode === 'paired' ? '1v1 互掃' : '混戰'}</span></div><div class="grid grid-cols-2 gap-2.5">${buttonsHtml}</div></div>`;
             }).join('');
         }
 
         function selectMyTeam(teamId) {
-            state.myTeamId = teamId;
-            saveSettings();
-            renderTeamSelector();
-            updateSetupTargetBanner();
-            syncPlayerPresenceToCloud('lobby');
-            const team = getTeamById(teamId);
-            const opp = getOpponentTeam(teamId);
+            state.myTeamId = teamId; saveSettings(); renderTeamSelector(); updateSetupTargetBanner(); syncPlayerPresenceToCloud('lobby');
+            const team = getTeamById(teamId), opp = getOpponentTeam(teamId);
             playBeep(620, 0.07, 'sine');
-            if (state.matchMode === 'paired' && opp) {
-                showToast(`已選【${team.name}】！你的唯一目標是【${opp.name}】`);
-            } else {
-                showToast(`已選定本機隊伍：【${team.name}】`);
-            }
+            showToast((state.matchMode === 'paired' && opp) ? `已選【${team.name}】！你的唯一目標是【${opp.name}】` : `已選定本機隊伍：【${team.name}】`);
         }
 
         function setDuration(sec, skipSave = false) {
             state.duration = parseInt(sec, 10) || 60;
-            const timeEl = document.getElementById('input-custom-time');
-            if (timeEl) timeEl.value = state.duration;
+            if (document.getElementById('input-custom-time')) document.getElementById('input-custom-time').value = state.duration;
             document.querySelectorAll('.time-btn').forEach(btn => {
-                const btnTime = parseInt(btn.dataset.time, 10);
-                if (btnTime === state.duration) {
-                    btn.className = 'time-btn py-2 rounded-xl bg-cyber-cyan/20 border-2 border-cyber-cyan text-cyber-cyan font-cyber font-bold text-xs transition';
-                } else {
-                    btn.className = 'time-btn py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-cyber font-bold text-xs transition';
-                }
+                btn.className = (parseInt(btn.dataset.time, 10) === state.duration)
+                    ? 'time-btn py-2 rounded-xl bg-cyber-cyan/20 border-2 border-cyber-cyan text-cyber-cyan font-cyber font-bold text-xs transition'
+                    : 'time-btn py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-cyber font-bold text-xs transition';
             });
-            if (!skipSave) {
-                if (state.role === 'admin') {
-                    onAdminRulesChange();
-                } else {
-                    saveSettings();
-                }
-            }
+            if (!skipSave) (state.role === 'admin' ? onAdminRulesChange() : saveSettings());
         }
 
         function setCustomDuration(val) {
@@ -1673,290 +1188,138 @@
             if (val < 1) val = 1;
             if (val > 99) val = 99;
             input.value = val;
-            if (state.role === 'admin') {
-                onAdminRulesChange();
-            } else {
-                saveSettings();
-            }
+            state.role === 'admin' ? onAdminRulesChange() : saveSettings();
         }
 
         function fillRandomClue() {
-            const randomClue = SAMPLE_CLUES[Math.floor(Math.random() * SAMPLE_CLUES.length)];
-            document.getElementById('input-secret-clue').value = randomClue;
-            saveAdminClueToCloud();
-            showToast('🎲 已填入隨機秘密提示範例');
+            document.getElementById('input-secret-clue').value = SAMPLE_CLUES[Math.floor(Math.random() * SAMPLE_CLUES.length)];
+            saveAdminClueToCloud(); showToast('🎲 已填入隨機秘密提示範例');
         }
 
-        // ==========================================
-        // 5. 固定隊伍 QR Code 管理彈窗與 A4 列印
-        // ==========================================
-        function openPrintModal() {
-            renderPrintPreviewGrid();
-            document.getElementById('modal-print-qr').classList.remove('hidden');
-        }
-
+        function openPrintModal() { renderPrintPreviewGrid(); document.getElementById('modal-print-qr').classList.remove('hidden'); }
         function closePrintModal() {
             document.getElementById('modal-print-qr').classList.add('hidden');
-            renderTeamSelector();
-            updateSetupTargetBanner();
+            renderTeamSelector(); updateSetupTargetBanner();
+            if (state.role === 'admin') { renderAdminDashboard(); broadcastP2PRoomMeta(); }
         }
 
         function renderPrintPreviewGrid() {
             const grid = document.getElementById('print-preview-grid');
             grid.innerHTML = '';
-
             state.teams.forEach(team => {
-                const color = getColorMeta(team.colorId);
-                const oppTeam = getOpponentTeam(team.id);
-                const payload = `${QR_PREFIX}${team.id}`;
-
+                const color = getColorMeta(team.colorId), oppTeam = getOpponentTeam(team.id);
+                const payload = `${QR_PREFIX}${team.id}`, groupNum = (team.pairId || 'G1').replace(/\D/g, '') || '1';
                 const card = document.createElement('div');
                 card.className = `bg-slate-950 rounded-2xl p-4 border-2 ${color.borderClass} flex flex-col items-center gap-3 relative`;
                 card.innerHTML = `
                     <div class="w-full flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${color.bgClass} ${color.textClass} border ${color.borderClass}">
-                            對戰組 ${team.pairId || 'A'}
-                        </span>
-                        <span class="text-[11px] font-bold text-slate-400">
-                            對手：${oppTeam ? oppTeam.name : '全場敵隊'}
-                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${color.bgClass} ${color.textClass} border ${color.borderClass}">對戰組 ${groupNum}</span>
+                        <span class="text-[11px] font-bold text-slate-400 truncate max-w-[140px]">對手：${oppTeam ? oppTeam.name : '全場敵隊'}</span>
                     </div>
-
-                    <input type="text" value="${team.name}" maxlength="16"
-                        onchange="renameTeam('${team.id}', this.value)"
-                        class="w-full text-center py-1.5 px-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-black text-base focus:outline-none focus:border-cyber-cyan">
-
-                    <div class="bg-white p-3 rounded-2xl shadow-lg">
-                        <div id="qr-preview-${team.id}" class="qr-box w-40 h-40 flex items-center justify-center"></div>
-                    </div>
-
-                    <div class="text-center">
-                        <div class="font-cyber text-xs font-bold text-slate-300">${payload}</div>
-                    </div>
-
-                    <button type="button" onclick="downloadSingleQrPng('${team.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
-                        ⬇️ 下載此隊 PNG 圖檔
-                    </button>
-                `;
+                    <input type="text" value="${team.name}" maxlength="16" onchange="renameTeam('${team.id}', this.value)" class="w-full text-center py-1.5 px-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-black text-base focus:outline-none focus:border-cyber-cyan">
+                    <div class="bg-white p-3 rounded-2xl shadow-lg"><div id="qr-preview-${team.id}" class="qr-box w-40 h-40 flex items-center justify-center"></div></div>
+                    <div class="text-center"><div class="font-cyber text-xs font-bold text-slate-300">${payload}</div></div>
+                    <button type="button" onclick="downloadSingleQrPng('${team.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">⬇️ 下載此隊 PNG 圖檔</button>`;
                 grid.appendChild(card);
-
-                new QRCode(document.getElementById(`qr-preview-${team.id}`), {
-                    text: payload,
-                    width: 160,
-                    height: 160,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+                new QRCode(document.getElementById(`qr-preview-${team.id}`), { text: payload, width: 160, height: 160, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
             });
-
-            const addBtn = document.getElementById('btn-add-team');
-            const hasPairC = state.teams.length >= 6;
-            addBtn.disabled = hasPairC;
-            addBtn.textContent = hasPairC ? '已達 3 組上限 (6隊)' : '+ 新增第 3 組 (紫vs橙)';
-            addBtn.classList.toggle('opacity-40', hasPairC);
-        }
-
-        function addNewPair() {
-            if (state.teams.length >= 6) return;
-            COLOR_PALETTE.slice(4, 6).forEach(c => {
-                if (!state.teams.some(t => t.id === c.id)) {
-                    state.teams.push({
-                        id: c.id,
-                        name: c.name,
-                        colorId: c.id,
-                        pairId: c.pairId,
-                        opponentId: c.opponentId
-                    });
-                }
-            });
-            saveSettings();
-            renderPrintPreviewGrid();
-            playBeep(680, 0.08, 'sine');
-            showToast('✅ 已新增對戰組 3：紫隊 vs 橙隊');
         }
 
         function renameTeam(teamId, newName) {
             const team = getTeamById(teamId);
             if (team && newName.trim()) {
-                team.name = newName.trim();
-                saveSettings();
+                team.name = newName.trim(); saveSettings();
+                if (state.role === 'admin') { broadcastP2PRoomMeta(); renderAdminDashboard(); }
             }
         }
 
         function resetDefaultTeams() {
-            initDefaultTeams();
-            state.myTeamId = 'YELLOW';
-            saveSettings();
-            renderPrintPreviewGrid();
+            initDefaultTeams(); state.myTeamId = 'YELLOW'; saveSettings(); renderPrintPreviewGrid();
+            if (state.role === 'admin') { broadcastP2PRoomMeta(); renderAdminDashboard(); }
             showToast('🔄 已恢復預設兩組（黃vs藍、紅vs綠）');
         }
 
         function downloadSingleQrPng(teamId) {
-            const team = getTeamById(teamId);
-            const oppTeam = getOpponentTeam(teamId);
+            const team = getTeamById(teamId), oppTeam = getOpponentTeam(teamId);
             const sourceCanvas = document.querySelector(`#qr-preview-${teamId} canvas`);
             if (!sourceCanvas || !team) return;
-
+            const groupNum = (team.pairId || 'G1').replace(/\D/g, '') || '1';
             const exportCanvas = document.createElement('canvas');
-            exportCanvas.width = 420;
-            exportCanvas.height = 520;
+            exportCanvas.width = 420; exportCanvas.height = 520;
             const ctx = exportCanvas.getContext('2d');
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 420, 520);
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 10;
-            ctx.strokeRect(10, 10, 400, 500);
-
-            ctx.fillStyle = '#000000';
-            ctx.font = 'bold 30px sans-serif';
-            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 420, 520);
+            ctx.strokeStyle = '#000000'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, 400, 500);
+            ctx.fillStyle = '#000000'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('基督書院 QR code 對決', 210, 48);
-
-            ctx.font = 'bold 28px sans-serif';
-            ctx.fillText(team.name, 210, 84);
-
-            ctx.font = 'bold 16px sans-serif';
-            ctx.fillStyle = '#334155';
-            ctx.fillText(`對戰組 ${team.pairId} • 目標對手：${oppTeam ? oppTeam.name : '全場敵隊'}`, 210, 112);
-
+            ctx.font = 'bold 28px sans-serif'; ctx.fillText(team.name, 210, 84);
+            ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#334155';
+            ctx.fillText(`對戰組 ${groupNum} • 目標對手：${oppTeam ? oppTeam.name : '全場敵隊'}`, 210, 112);
             ctx.drawImage(sourceCanvas, 60, 130, 300, 300);
-
-            ctx.fillStyle = '#000000';
-            ctx.font = 'bold 20px monospace';
-            ctx.fillText(`${QR_PREFIX}${team.id}`, 210, 468);
-
+            ctx.fillStyle = '#000000'; ctx.font = 'bold 20px monospace'; ctx.fillText(`${QR_PREFIX}${team.id}`, 210, 468);
             const link = document.createElement('a');
-            link.download = `ChristCollege_QR_${team.id}.png`;
-            link.href = exportCanvas.toDataURL('image/png');
-            link.click();
+            link.download = `ChristCollege_QR_${team.id}.png`; link.href = exportCanvas.toDataURL('image/png'); link.click();
             showToast(`⬇️ 已下載【${team.name}】QR 圖片`);
         }
 
         function triggerPrintSheet() {
             const printArea = document.getElementById('print-sheet-area');
             printArea.innerHTML = '';
-
             state.teams.forEach(team => {
-                const oppTeam = getOpponentTeam(team.id);
-                const payload = `${QR_PREFIX}${team.id}`;
+                const oppTeam = getOpponentTeam(team.id), payload = `${QR_PREFIX}${team.id}`, groupNum = (team.pairId || 'G1').replace(/\D/g, '') || '1';
                 const card = document.createElement('div');
                 card.className = 'print-card';
                 card.innerHTML = `
-                    <div class="print-card-badge" style="display:inline-block; padding:4px 14px; border-radius:99px; font-weight:900; font-size:13px; margin-bottom:6px;">
-                        基督書院 QR code 對決 • 對戰組 ${team.pairId || 'A'}
-                    </div>
-                    <div style="font-size:28px; font-weight:900; margin-bottom:4px; letter-spacing:1px;">
-                        ${team.name}
-                    </div>
-                    <div style="font-size:14px; font-weight:bold; margin-bottom:10px; color:#222;">
-                        🎯 本組對戰目標：${oppTeam ? oppTeam.name : '全場敵隊'}
-                    </div>
+                    <div class="print-card-badge" style="display:inline-block; padding:4px 14px; border-radius:99px; font-weight:900; font-size:13px; margin-bottom:6px;">基督書院 QR code 對決 • 對戰組 ${groupNum}</div>
+                    <div style="font-size:28px; font-weight:900; margin-bottom:4px; letter-spacing:1px;">${team.name}</div>
+                    <div style="font-size:14px; font-weight:bold; margin-bottom:10px; color:#222;">🎯 本組對戰目標：${oppTeam ? oppTeam.name : '全場敵隊'}</div>
                     <div id="print-qr-node-${team.id}" class="qr-box" style="width:200px; height:200px; margin:0 auto 10px auto;"></div>
-                    <div style="font-family:monospace; font-size:14px; font-weight:bold;">
-                        ${payload}
-                    </div>
-                `;
+                    <div style="font-family:monospace; font-size:14px; font-weight:bold;">${payload}</div>`;
                 printArea.appendChild(card);
-
-                new QRCode(document.getElementById(`print-qr-node-${team.id}`), {
-                    text: payload,
-                    width: 200,
-                    height: 200,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+                new QRCode(document.getElementById(`print-qr-node-${team.id}`), { text: payload, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
             });
-
             setTimeout(() => { window.print(); }, 150);
         }
 
-        // ==========================================
-        // 6. 音效系統
-        // ==========================================
         let audioCtx = null;
-
         function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
         }
-
         function toggleSound() {
             state.soundEnabled = !state.soundEnabled;
             document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
             document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
             showToast(state.soundEnabled ? '🔊 戰鬥音效已開啟' : '🔇 戰鬥音效已靜音');
         }
-
         function playBeep(freq = 800, duration = 0.12, type = 'sine', vol = 0.25) {
             if (!state.soundEnabled) return;
             try {
                 initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
                 gain.gain.setValueAtTime(vol, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + duration);
             } catch (e) {}
         }
+        function playHitSound() { playBeep(920, 0.09, 'triangle', 0.35); setTimeout(() => playBeep(1380, 0.16, 'sine', 0.35), 70); }
+        function playFriendlyFireBuzzer() { playBeep(190, 0.16, 'sawtooth', 0.35); setTimeout(() => playBeep(145, 0.22, 'sawtooth', 0.35), 140); }
+        function playVictorySound() { [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => { setTimeout(() => playBeep(freq, 0.22, 'triangle', 0.3), idx * 110); }); }
+        function triggerVibration(pattern = [80]) { if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} } }
 
-        function playHitSound() {
-            playBeep(920, 0.09, 'triangle', 0.35);
-            setTimeout(() => playBeep(1380, 0.16, 'sine', 0.35), 70);
-        }
-
-        function playFriendlyFireBuzzer() {
-            playBeep(190, 0.16, 'sawtooth', 0.35);
-            setTimeout(() => playBeep(145, 0.22, 'sawtooth', 0.35), 140);
-        }
-
-        function playVictorySound() {
-            [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-                setTimeout(() => playBeep(freq, 0.22, 'triangle', 0.3), idx * 110);
-            });
-        }
-
-        function triggerVibration(pattern = [80]) {
-            if (navigator.vibrate) {
-                try { navigator.vibrate(pattern); } catch (e) {}
-            }
-        }
-
-        // ==========================================
-        // 7. 戰場待機室、3-2-1 同步倒數與相機引擎
-        // ==========================================
         function switchView(viewId) {
-            ['view-role-select', 'view-setup', 'view-admin', 'view-battle', 'view-result'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
+            ['view-role-select', 'view-setup', 'view-admin', 'view-battle', 'view-result'].forEach(id => { document.getElementById(id).classList.add('hidden'); });
             document.getElementById(viewId).classList.remove('hidden');
         }
 
         async function enterBattleStandby(autoTriggerCountdown = false) {
-            initAudio();
-            saveSettings();
+            initAudio(); saveSettings();
+            const myTeam = getTeamById(state.myTeamId), myColor = getColorMeta(myTeam.colorId), oppTeam = getOpponentTeam(myTeam.id);
+            const groupNum = (myTeam.pairId || 'G1').replace(/\D/g, '') || '1';
 
-            const myTeam = getTeamById(state.myTeamId);
-            const myColor = getColorMeta(myTeam.colorId);
-            const oppTeam = getOpponentTeam(myTeam.id);
-            const pairNames = { 'A': '對戰組 1 (黃vs藍)', 'B': '對戰組 2 (紅vs綠)', 'C': '對戰組 3 (紫vs橙)' };
-
-            state.isStandby = true;
-            state.isCountdown = false;
-            state.isPlaying = false;
-            resetLocalRoundData();
-            state.timeRemaining = state.duration;
+            state.isStandby = true; state.isCountdown = false; state.isPlaying = false;
+            resetLocalRoundData(); state.timeRemaining = state.duration;
 
             const banner = document.getElementById('hud-my-team-banner');
             banner.className = `px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg ${myColor.bgClass} ${myColor.borderClass}`;
@@ -1964,20 +1327,16 @@
             document.getElementById('hud-team-name').textContent = myTeam.name;
             document.getElementById('hud-team-name').className = `text-sm font-black tracking-wide truncate ${myColor.textClass}`;
 
-            const targetBanner = document.getElementById('hud-target-banner');
-            const targetDot = document.getElementById('hud-target-dot');
-            const targetName = document.getElementById('hud-target-name');
+            const targetBanner = document.getElementById('hud-target-banner'), targetDot = document.getElementById('hud-target-dot'), targetName = document.getElementById('hud-target-name');
             if (state.matchMode === 'paired' && oppTeam) {
                 const oppColor = getColorMeta(oppTeam.colorId);
                 targetBanner.className = `px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg ${oppColor.bgClass} ${oppColor.borderClass}`;
                 targetDot.className = `w-3 h-3 rounded-full ${oppColor.dotClass}`;
-                targetName.textContent = oppTeam.name;
-                targetName.className = `text-sm font-black tracking-wide truncate ${oppColor.textClass}`;
+                targetName.textContent = oppTeam.name; targetName.className = `text-sm font-black tracking-wide truncate ${oppColor.textClass}`;
             } else {
                 targetBanner.className = 'px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg bg-cyber-pink/20 border-cyber-pink';
                 targetDot.className = 'w-3 h-3 rounded-full bg-cyber-pink';
-                targetName.textContent = '全場所有敵隊';
-                targetName.className = 'text-sm font-black tracking-wide truncate text-cyber-pink';
+                targetName.textContent = '全場所有敵隊'; targetName.className = 'text-sm font-black tracking-wide truncate text-cyber-pink';
             }
 
             const timerEl = document.getElementById('battle-timer');
@@ -1989,85 +1348,54 @@
             document.getElementById('last-scanned-label').textContent = '鏡頭已預熱，等待管理員按下開始...';
             
             const statusPill = document.getElementById('scan-status-pill');
-            statusPill.textContent = 'STANDBY';
-            statusPill.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]';
-
-            document.getElementById('waiting-group-label').textContent = 
-                `正在等待管理員按下【${pairNames[myTeam.pairId || 'A'] || '本組'}】開始按鈕...`;
-
+            statusPill.textContent = 'STANDBY'; statusPill.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]';
+            document.getElementById('waiting-group-label').textContent = `正在等待管理員按下【對戰組 ${groupNum}】啟動按鈕...`;
             document.getElementById('waiting-admin-overlay').classList.remove('hidden');
             document.getElementById('countdown-321-overlay').classList.add('hidden');
 
-            syncPlayerPresenceToCloud('ready');
-            switchView('view-battle');
-
-            if (!state.videoStream) {
-                await startNativeQrScanner(false);
-            }
-
-            if (autoTriggerCountdown) {
-                triggerLocalCountdownAndStart();
-            }
+            syncPlayerPresenceToCloud('ready'); switchView('view-battle');
+            if (!state.videoStream) await startNativeQrScanner(false);
+            if (autoTriggerCountdown) triggerLocalCountdownAndStart();
         }
 
         function triggerLocalCountdownAndStart() {
             if (state.isCountdown || state.isPlaying) return;
-            initAudio();
-            state.isStandby = false;
-            state.isCountdown = true;
-
+            initAudio(); state.isStandby = false; state.isCountdown = true;
             document.getElementById('waiting-admin-overlay').classList.add('hidden');
-            const cdOverlay = document.getElementById('countdown-321-overlay');
-            const cdNumEl = document.getElementById('countdown-321-number');
+            const cdOverlay = document.getElementById('countdown-321-overlay'), cdNumEl = document.getElementById('countdown-321-number');
             cdOverlay.classList.remove('hidden');
 
             let count = 3;
             const renderCountStep = () => {
-                cdNumEl.classList.remove('animate-count-pop');
-                void cdNumEl.offsetWidth;
-                cdNumEl.classList.add('animate-count-pop');
-
+                cdNumEl.classList.remove('animate-count-pop'); void cdNumEl.offsetWidth; cdNumEl.classList.add('animate-count-pop');
                 if (count > 0) {
                     cdNumEl.textContent = count;
                     cdNumEl.className = 'font-cyber text-8xl font-black text-cyber-yellow drop-shadow-[0_0_25px_rgba(250,204,21,0.8)] animate-count-pop';
-                    playBeep(660, 0.14, 'triangle', 0.35);
-                    triggerVibration([60]);
+                    playBeep(660, 0.14, 'triangle', 0.35); triggerVibration([60]);
                 } else {
                     cdNumEl.textContent = 'GO!';
                     cdNumEl.className = 'font-cyber text-7xl font-black text-emerald-400 drop-shadow-[0_0_30px_rgba(52,211,153,0.9)] animate-count-pop';
-                    playBeep(1180, 0.28, 'sine', 0.45);
-                    triggerVibration([150]);
+                    playBeep(1180, 0.28, 'sine', 0.45); triggerVibration([150]);
                 }
             };
-
             renderCountStep();
-
             clearInterval(state.countdown321Timer);
             state.countdown321Timer = setInterval(() => {
                 count -= 1;
-                if (count >= 0) {
-                    renderCountStep();
-                } else {
-                    clearInterval(state.countdown321Timer);
-                    cdOverlay.classList.add('hidden');
-                    state.isCountdown = false;
+                if (count >= 0) renderCountStep();
+                else {
+                    clearInterval(state.countdown321Timer); cdOverlay.classList.add('hidden'); state.isCountdown = false;
                     beginActualBattleTimerAndScoring();
                 }
             }, 900);
         }
 
         function beginActualBattleTimerAndScoring() {
-            state.isPlaying = true;
-            state.timeRemaining = state.duration;
-            resetLocalRoundData();
-
+            state.isPlaying = true; state.timeRemaining = state.duration; resetLocalRoundData();
             document.getElementById('last-scanned-label').textContent = '🔥 開戰！瞄準敵隊身上的 QR Code！';
             const statusPill = document.getElementById('scan-status-pill');
-            statusPill.textContent = 'SCANNING';
-            statusPill.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]';
-
-            syncPlayerPresenceToCloud('playing');
-            startGameLoops();
+            statusPill.textContent = 'SCANNING'; statusPill.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]';
+            syncPlayerPresenceToCloud('playing'); startGameLoops();
         }
 
         function switchCameraFacing() {
@@ -2077,426 +1405,239 @@
         }
 
         async function startNativeQrScanner(forceFallbackAny = false) {
-            const fallbackUI = document.getElementById('camera-fallback-ui');
-            const video = document.getElementById('native-video');
-            const canvas = document.getElementById('qr-canvas');
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const fallbackUI = document.getElementById('camera-fallback-ui'), video = document.getElementById('native-video');
+            const canvas = document.getElementById('qr-canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
             fallbackUI.classList.add('hidden');
-
             try {
                 stopNativeQrScanner();
-
-                if (!window.isSecureContext) {
-                    throw new Error('目前非 HTTPS 安全連線（如用 file:// 打開），手機/iPad 系統會封鎖鏡頭！');
-                }
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    throw new Error('此瀏覽器不支援相機（請改用系統 Safari 或 Chrome 打開網址，勿用 WhatsApp 內建預覽）！');
-                }
-
+                if (!window.isSecureContext) throw new Error('目前非 HTTPS 安全連線（如用 file:// 打開），手機/iPad 系統會封鎖鏡頭！');
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('此瀏覽器不支援相機（請改用系統 Safari 或 Chrome 打開網址，勿用 WhatsApp 內建預覽）！');
                 let stream = null;
                 try {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        video: {
-                            facingMode: { ideal: state.facingMode },
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 }
-                        },
-                        audio: false
-                    });
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
                 } catch (firstErr) {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        video: true,
-                        audio: false
-                    });
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 }
-
                 state.videoStream = stream;
-                video.muted = true;
-                video.playsInline = true;
-                video.setAttribute('playsinline', 'true');
-                video.setAttribute('webkit-playsinline', 'true');
+                video.muted = true; video.playsInline = true; video.setAttribute('playsinline', 'true'); video.setAttribute('webkit-playsinline', 'true');
                 video.srcObject = stream;
-
-                await new Promise((resolve) => {
-                    video.onloadedmetadata = () => resolve();
-                    setTimeout(resolve, 600);
-                });
+                await new Promise((resolve) => { video.onloadedmetadata = () => resolve(); setTimeout(resolve, 600); });
                 await video.play();
 
                 const tickScan = () => {
                     if (!state.videoStream) return;
                     if (state.isPlaying && video.readyState >= 2 && video.videoWidth > 0) {
                         const scale = Math.min(1, 640 / video.videoWidth);
-                        canvas.width = Math.floor(video.videoWidth * scale);
-                        canvas.height = Math.floor(video.videoHeight * scale);
+                        canvas.width = Math.floor(video.videoWidth * scale); canvas.height = Math.floor(video.videoHeight * scale);
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                         if (typeof jsQR === 'function') {
-                            const code = jsQR(imageData.data, imageData.width, imageData.height, {
-                                inversionAttempts: 'dontInvert'
-                            });
-                            if (code && code.data) {
-                                handleScannedPayload(code.data);
-                            }
+                            const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+                            if (code && code.data) handleScannedPayload(code.data);
                         }
                     }
                     state.scanAnimFrame = requestAnimationFrame(tickScan);
                 };
                 state.scanAnimFrame = requestAnimationFrame(tickScan);
             } catch (err) {
-                console.warn('鏡頭啟動受限:', err);
                 fallbackUI.classList.remove('hidden');
-                const detailMsg = err.message || err.name || '權限未開啟';
-                document.getElementById('camera-error-msg').textContent = `原因：${detailMsg}`;
+                document.getElementById('camera-error-msg').textContent = `原因：${err.message || err.name || '權限未開啟'}`;
             }
         }
 
         function stopNativeQrScanner() {
-            if (state.scanAnimFrame) {
-                cancelAnimationFrame(state.scanAnimFrame);
-                state.scanAnimFrame = null;
-            }
-            if (state.videoStream) {
-                state.videoStream.getTracks().forEach(track => track.stop());
-                state.videoStream = null;
-            }
+            if (state.scanAnimFrame) { cancelAnimationFrame(state.scanAnimFrame); state.scanAnimFrame = null; }
+            if (state.videoStream) { state.videoStream.getTracks().forEach(track => track.stop()); state.videoStream = null; }
             const video = document.getElementById('native-video');
             if (video) video.srcObject = null;
         }
 
         function startGameLoops() {
-            clearInterval(state.timerInterval);
-            clearInterval(state.cooldownUiInterval);
-
-            let lastTick = performance.now();
-            let lastSecInt = Math.ceil(state.timeRemaining);
-
+            clearInterval(state.timerInterval); clearInterval(state.cooldownUiInterval);
+            let lastTick = performance.now(), lastSecInt = Math.ceil(state.timeRemaining);
             state.timerInterval = setInterval(() => {
                 if (!state.isPlaying) return;
-                const now = performance.now();
-                const dt = (now - lastTick) / 1000;
-                lastTick = now;
-
+                const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
                 state.timeRemaining -= dt;
-                if (state.timeRemaining <= 0) {
-                    state.timeRemaining = 0;
-                    document.getElementById('battle-timer').textContent = '0.0';
-                    finishBattle();
-                    return;
-                }
-
+                if (state.timeRemaining <= 0) { state.timeRemaining = 0; document.getElementById('battle-timer').textContent = '0.0'; finishBattle(); return; }
                 document.getElementById('battle-timer').textContent = state.timeRemaining.toFixed(1);
-
                 const curSec = Math.ceil(state.timeRemaining);
                 if (state.timeRemaining <= 10) {
                     document.getElementById('battle-timer').classList.add('text-red-400', 'animate-pulse-fast');
                     document.getElementById('timer-card').classList.add('border-red-500', 'bg-red-950/30');
-                    if (curSec < lastSecInt) {
-                        lastSecInt = curSec;
-                        playBeep(curSec <= 3 ? 950 : 620, 0.08, 'sine', 0.25);
-                    }
+                    if (curSec < lastSecInt) { lastSecInt = curSec; playBeep(curSec <= 3 ? 950 : 620, 0.08, 'sine', 0.25); }
                 }
             }, 50);
 
             state.cooldownUiInterval = setInterval(() => {
                 if (!state.isPlaying) return;
-                const now = Date.now();
-
-                const globalOverlay = document.getElementById('global-cooldown-overlay');
+                const now = Date.now(), globalOverlay = document.getElementById('global-cooldown-overlay');
                 if (state.cooldownMode === 'global' && now < state.globalCooldownUntil) {
-                    const left = ((state.globalCooldownUntil - now) / 1000).toFixed(1);
                     globalOverlay.classList.remove('hidden');
-                    document.getElementById('global-cooldown-text').textContent = `充能中 ${left}s...`;
-                } else {
-                    globalOverlay.classList.add('hidden');
-                }
-
+                    document.getElementById('global-cooldown-text').textContent = `充能中 ${((state.globalCooldownUntil - now) / 1000).toFixed(1)}s...`;
+                } else { globalOverlay.classList.add('hidden'); }
                 const bar = document.getElementById('per-team-cooldown-bar');
                 if (state.cooldownMode === 'per_team') {
                     const activeCds = [];
                     for (const [tId, until] of Object.entries(state.teamCooldowns)) {
                         if (now < until) {
                             const team = getTeamById(tId);
-                            const left = ((until - now) / 1000).toFixed(1);
-                            activeCds.push(`<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">⏳ ${team ? team.name : tId} ${left}s</span>`);
+                            activeCds.push(`<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">⏳ ${team ? team.name : tId} ${((until - now) / 1000).toFixed(1)}s</span>`);
                         }
                     }
                     bar.innerHTML = activeCds.join('');
-                } else {
-                    bar.innerHTML = '';
-                }
+                } else { bar.innerHTML = ''; }
             }, 100);
         }
 
-        // ==========================================
-        // 8. 核心掃描判定
-        // ==========================================
         let lastWarnTimestamp = 0;
-
         function handleScannedPayload(rawText) {
             if (!state.isPlaying) return;
-            const now = Date.now();
-            const text = rawText.trim();
-
-            if (state.cooldownMode === 'global' && now < state.globalCooldownUntil) {
-                return;
-            }
+            const now = Date.now(), text = rawText.trim();
+            if (state.cooldownMode === 'global' && now < state.globalCooldownUntil) return;
 
             if (state.strictMode === 'strict') {
                 if (!text.startsWith(QR_PREFIX)) {
-                    if (now - lastWarnTimestamp > 1500) {
-                        lastWarnTimestamp = now;
-                        document.getElementById('last-scanned-label').textContent = '❌ 無效 QR 碼（非本比賽隊伍碼）';
-                    }
+                    if (now - lastWarnTimestamp > 1500) { lastWarnTimestamp = now; document.getElementById('last-scanned-label').textContent = '❌ 無效 QR 碼（非本比賽隊伍碼）'; }
                     return;
                 }
-
-                const scannedTeamId = text.replace(QR_PREFIX, '');
-                const scannedTeam = getTeamById(scannedTeamId);
-                const myTeam = getTeamById(state.myTeamId);
-
+                const scannedTeamId = text.replace(QR_PREFIX, ''), scannedTeam = getTeamById(scannedTeamId), myTeam = getTeamById(state.myTeamId);
                 if (!scannedTeam) {
-                    if (now - lastWarnTimestamp > 1500) {
-                        lastWarnTimestamp = now;
-                        document.getElementById('last-scanned-label').textContent = `⚠️ 未知隊伍代碼：${scannedTeamId}`;
-                    }
+                    if (now - lastWarnTimestamp > 1500) { lastWarnTimestamp = now; document.getElementById('last-scanned-label').textContent = `⚠️ 未知隊伍代碼：${scannedTeamId}`; }
                     return;
                 }
-
                 if (scannedTeamId === state.myTeamId) {
                     if (now - lastWarnTimestamp > 1400) {
-                        lastWarnTimestamp = now;
-                        state.ignoredScans += 1;
-                        playFriendlyFireBuzzer();
-                        triggerVibration([180, 60, 180]);
+                        lastWarnTimestamp = now; state.ignoredScans += 1; playFriendlyFireBuzzer(); triggerVibration([180, 60, 180]);
                         showViewportFeedback('⚠️ 自己友！不能掃同隊！', 'warn');
                         document.getElementById('last-scanned-label').textContent = `⚠️ 誤掃同隊【${scannedTeam.name}】(0 分)`;
                     }
                     return;
                 }
-
-                if (state.matchMode === 'paired' && myTeam && myTeam.opponentId) {
-                    if (scannedTeamId !== myTeam.opponentId) {
-                        if (now - lastWarnTimestamp > 1400) {
-                            lastWarnTimestamp = now;
-                            state.ignoredScans += 1;
-                            const targetTeam = getTeamById(myTeam.opponentId);
-                            const targetName = targetTeam ? targetTeam.name : myTeam.opponentId;
-                            playFriendlyFireBuzzer();
-                            triggerVibration([120, 50, 120]);
-                            showViewportFeedback(`⚠️ 非你組對手！(目標是 ${targetName})`, 'warn');
-                            document.getElementById('last-scanned-label').textContent = `❌ 掃到別組【${scannedTeam.name}】(0 分)，請找【${targetName}】！`;
-                        }
-                        return;
+                if (state.matchMode === 'paired' && myTeam && myTeam.opponentId && scannedTeamId !== myTeam.opponentId) {
+                    if (now - lastWarnTimestamp > 1400) {
+                        lastWarnTimestamp = now; state.ignoredScans += 1;
+                        const targetTeam = getTeamById(myTeam.opponentId), targetName = targetTeam ? targetTeam.name : myTeam.opponentId;
+                        playFriendlyFireBuzzer(); triggerVibration([120, 50, 120]);
+                        showViewportFeedback(`⚠️ 非你組對手！(目標是 ${targetName})`, 'warn');
+                        document.getElementById('last-scanned-label').textContent = `❌ 掃到別組【${scannedTeam.name}】(0 分)，請找【${targetName}】！`;
                     }
+                    return;
                 }
-
                 if (state.cooldownMode === 'per_team') {
                     const cdUntil = state.teamCooldowns[scannedTeamId] || 0;
                     if (now < cdUntil) {
-                        if (now - lastWarnTimestamp > 1000) {
-                            lastWarnTimestamp = now;
-                            const left = ((cdUntil - now) / 1000).toFixed(1);
-                            document.getElementById('last-scanned-label').textContent = `⏳ 【${scannedTeam.name}】冷卻中 (${left}s)...`;
-                        }
+                        if (now - lastWarnTimestamp > 1000) { lastWarnTimestamp = now; document.getElementById('last-scanned-label').textContent = `⏳ 【${scannedTeam.name}】冷卻中 (${((cdUntil - now) / 1000).toFixed(1)}s)...`; }
                         return;
                     }
                 }
-
                 registerEnemyHit(scannedTeamId, scannedTeam.name);
-
             } else {
                 if (text === `${QR_PREFIX}${state.myTeamId}`) {
-                    if (now - lastWarnTimestamp > 1400) {
-                        lastWarnTimestamp = now;
-                        state.ignoredScans += 1;
-                        playFriendlyFireBuzzer();
-                        showViewportFeedback('⚠️ 自己友！不能掃同隊！', 'warn');
-                    }
+                    if (now - lastWarnTimestamp > 1400) { lastWarnTimestamp = now; state.ignoredScans += 1; playFriendlyFireBuzzer(); showViewportFeedback('⚠️ 自己友！不能掃同隊！', 'warn'); }
                     return;
                 }
-
                 const key = text.slice(0, 24);
-                if (state.cooldownMode === 'per_team' && now < (state.teamCooldowns[key] || 0)) {
-                    return;
-                }
+                if (state.cooldownMode === 'per_team' && now < (state.teamCooldowns[key] || 0)) return;
                 registerEnemyHit(key, `目標 (${key})`);
             }
         }
 
         function registerEnemyHit(targetKey, targetDisplayName) {
             const now = Date.now();
-            state.score += 1;
-            state.hitCountsByTeam[targetKey] = (state.hitCountsByTeam[targetKey] || 0) + 1;
-
+            state.score += 1; state.hitCountsByTeam[targetKey] = (state.hitCountsByTeam[targetKey] || 0) + 1;
             const cdMs = state.cooldownSec * 1000;
-            if (state.cooldownMode === 'global') {
-                state.globalCooldownUntil = now + cdMs;
-            } else {
-                state.teamCooldowns[targetKey] = now + cdMs;
-            }
-
+            if (state.cooldownMode === 'global') state.globalCooldownUntil = now + cdMs;
+            else state.teamCooldowns[targetKey] = now + cdMs;
             document.getElementById('battle-score').textContent = state.score;
             document.getElementById('last-scanned-label').textContent = `🎯 擊中【${targetDisplayName}】(+1 分)`;
-            playHitSound();
-            triggerVibration([90, 40, 90]);
-            showViewportFeedback(`+1 擊中 ${targetDisplayName}！`, 'hit');
-
+            playHitSound(); triggerVibration([90, 40, 90]); showViewportFeedback(`+1 擊中 ${targetDisplayName}！`, 'hit');
             syncPlayerPresenceToCloud('playing');
         }
 
         function showViewportFeedback(text, type) {
             const viewport = document.getElementById('scanner-viewport');
-            viewport.classList.remove('flash-hit', 'flash-warn');
-            void viewport.offsetWidth;
+            viewport.classList.remove('flash-hit', 'flash-warn'); void viewport.offsetWidth;
             viewport.classList.add(type === 'hit' ? 'flash-hit' : 'flash-warn');
-
-            const layer = document.getElementById('hit-feedback-layer');
-            const badge = document.createElement('div');
+            const layer = document.getElementById('hit-feedback-layer'), badge = document.createElement('div');
             badge.className = type === 'hit'
                 ? 'animate-hit-pop px-5 py-2.5 rounded-2xl bg-emerald-400 text-slate-950 font-black text-lg shadow-2xl border-2 border-white'
                 : 'animate-hit-pop px-5 py-2.5 rounded-2xl bg-red-600 text-white font-black text-base shadow-2xl border-2 border-red-200';
-            badge.textContent = text;
-            layer.appendChild(badge);
+            badge.textContent = text; layer.appendChild(badge);
             setTimeout(() => badge.remove(), 950);
         }
 
-        // ==========================================
-        // 9. 結算戰績卡與提示解鎖（嚴格由管理員判定頒發）
-        // ==========================================
         function finishBattle() {
-            state.isPlaying = false;
-            state.isStandby = false;
-            state.isCountdown = false;
-            clearInterval(state.timerInterval);
-            clearInterval(state.cooldownUiInterval);
-            clearInterval(state.countdown321Timer);
-            stopNativeQrScanner();
-
-            syncPlayerPresenceToCloud('finished');
-            triggerVibration([140, 70, 180]);
-            renderResultCard();
-            switchView('view-result');
+            state.isPlaying = false; state.isStandby = false; state.isCountdown = false;
+            clearInterval(state.timerInterval); clearInterval(state.cooldownUiInterval); clearInterval(state.countdown321Timer);
+            stopNativeQrScanner(); syncPlayerPresenceToCloud('finished'); triggerVibration([140, 70, 180]);
+            renderResultCard(); switchView('view-result');
         }
 
         function renderResultCard() {
-            const myTeam = getTeamById(state.myTeamId);
-            const myColor = getColorMeta(myTeam.colorId);
-
-            const card = document.getElementById('result-scorecard');
-            card.className = `bg-slate-900 rounded-3xl p-5 border-2 ${myColor.borderClass} shadow-2xl relative overflow-hidden`;
-
+            const myTeam = getTeamById(state.myTeamId), myColor = getColorMeta(myTeam.colorId);
+            document.getElementById('result-scorecard').className = `bg-slate-900 rounded-3xl p-5 border-2 ${myColor.borderClass} shadow-2xl relative overflow-hidden`;
             const titleEl = document.getElementById('res-team-title');
-            titleEl.textContent = myTeam.name;
-            titleEl.className = `text-2xl font-black mt-0.5 ${myColor.textClass}`;
-
-            const now = new Date();
-            document.getElementById('res-timestamp').textContent = now.toTimeString().split(' ')[0];
-
+            titleEl.textContent = myTeam.name; titleEl.className = `text-2xl font-black mt-0.5 ${myColor.textClass}`;
+            document.getElementById('res-timestamp').textContent = new Date().toTimeString().split(' ')[0];
             document.getElementById('res-total-hits').textContent = state.score;
             document.getElementById('res-target-hits').textContent = state.targetHits;
             document.getElementById('res-ignored-scans').textContent = `${state.ignoredScans} 次`;
 
-            const breakdownEl = document.getElementById('res-team-breakdown');
-            const entries = Object.entries(state.hitCountsByTeam);
-            const oppTeam = getOpponentTeam(myTeam.id);
-
+            const breakdownEl = document.getElementById('res-team-breakdown'), entries = Object.entries(state.hitCountsByTeam), oppTeam = getOpponentTeam(myTeam.id);
             if (entries.length === 0) {
-                const targetHint = (state.matchMode === 'paired' && oppTeam) ? `（本局指定目標：${oppTeam.name}）` : '';
-                breakdownEl.innerHTML = `<div class="text-center py-3 text-xs text-slate-500 bg-slate-950/60 rounded-xl">本局未擊中有效目標 ${targetHint}</div>`;
+                breakdownEl.innerHTML = `<div class="text-center py-3 text-xs text-slate-500 bg-slate-950/60 rounded-xl">本局未擊中有效目標 ${(state.matchMode === 'paired' && oppTeam) ? `（本局指定目標：${oppTeam.name}）` : ''}</div>`;
             } else {
                 breakdownEl.innerHTML = entries.map(([tId, count]) => {
-                    const enemyTeam = getTeamById(tId);
-                    const eColor = enemyTeam ? getColorMeta(enemyTeam.colorId) : null;
-                    const label = enemyTeam ? enemyTeam.name : tId;
-                    return `
-                        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-950 border ${eColor ? eColor.borderClass : 'border-slate-800'}">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-3 h-3 rounded-full shrink-0 ${eColor ? eColor.dotClass : 'bg-cyber-cyan'}"></span>
-                                <span class="text-sm font-black text-white truncate">${label}</span>
-                            </div>
-                            <span class="font-cyber text-base font-black text-cyber-cyan ml-2">有效擊中 ${count} 次</span>
-                        </div>
-                    `;
+                    const enemyTeam = getTeamById(tId), eColor = enemyTeam ? getColorMeta(enemyTeam.colorId) : null;
+                    return `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-950 border ${eColor ? eColor.borderClass : 'border-slate-800'}"><div class="flex items-center gap-2 min-w-0"><span class="w-3 h-3 rounded-full shrink-0 ${eColor ? eColor.dotClass : 'bg-cyber-cyan'}"></span><span class="text-sm font-black text-white truncate">${enemyTeam ? enemyTeam.name : tId}</span></div><span class="font-cyber text-base font-black text-cyber-cyan ml-2">有效擊中 ${count} 次</span></div>`;
                 }).join('');
             }
-
-            const pinBox = document.getElementById('input-unlock-pin');
-            if (pinBox) pinBox.value = '';
-
-            // 嚴格檢查管理員是否已在本局將本隊設為勝出並按下頒發提示
-            const awardedByAdmin = Boolean(state.roomMeta.winners && state.roomMeta.winners[state.myTeamId]);
-            if (awardedByAdmin) {
-                unlockSecretClue();
-                playVictorySound();
-            } else {
-                lockSecretClue();
-                playBeep(280, 0.25, 'sawtooth', 0.2);
-            }
+            if (document.getElementById('input-unlock-pin')) document.getElementById('input-unlock-pin').value = '';
+            if (Boolean(state.roomMeta.winners && state.roomMeta.winners[state.myTeamId])) { unlockSecretClue(); playVictorySound(); }
+            else { lockSecretClue(); playBeep(280, 0.25, 'sawtooth', 0.2); }
         }
 
         function unlockSecretClue() {
-            const card = document.getElementById('clue-unlock-card');
-            card.className = 'rounded-3xl p-5 bg-gradient-to-br from-slate-900 to-emerald-950/50 border-2 border-emerald-400/60 shadow-2xl';
+            document.getElementById('clue-unlock-card').className = 'rounded-3xl p-5 bg-gradient-to-br from-slate-900 to-emerald-950/50 border-2 border-emerald-400/60 shadow-2xl';
             document.getElementById('clue-unlocked-state').classList.remove('hidden');
             document.getElementById('clue-locked-state').classList.add('hidden');
             document.getElementById('unlocked-clue-text').textContent = state.secretClue || '恭喜勝出！請向裁判領取提示！';
         }
 
         function lockSecretClue() {
-            const card = document.getElementById('clue-unlock-card');
-            card.className = 'rounded-3xl p-5 bg-slate-900 border border-slate-800';
+            document.getElementById('clue-unlock-card').className = 'rounded-3xl p-5 bg-slate-900 border border-slate-800';
             document.getElementById('clue-unlocked-state').classList.add('hidden');
             document.getElementById('clue-locked-state').classList.remove('hidden');
-            document.getElementById('locked-reason-text').textContent = 
-                `本隊本局有效擊中 ${state.score} 次（房間 ${state.roomCode}）。等待管理員核對分數，若本隊勝出，管理員按下「判定勝出並發送提示」後此畫面將自動解鎖！`;
+            document.getElementById('locked-reason-text').textContent = `本隊本局有效擊中 ${state.score} 次（房間 ${state.roomCode}）。等待管理員核對分數，若本隊勝出，管理員按下「判定勝出並發送提示」後此畫面將自動解鎖！`;
         }
 
         function verifyRefereeUnlock() {
             const entered = document.getElementById('input-unlock-pin').value.trim();
             if (!state.refereePin || entered === state.refereePin) {
-                playVictorySound();
-                triggerVibration([100, 50, 150]);
-                unlockSecretClue();
-                showToast('🏆 裁判驗證通過！已解鎖秘密提示');
-            } else {
-                playFriendlyFireBuzzer();
-                showToast('❌ 裁判 PIN 碼錯誤！');
-            }
+                playVictorySound(); triggerVibration([100, 50, 150]); unlockSecretClue(); showToast('🏆 裁判驗證通過！已解鎖秘密提示');
+            } else { playFriendlyFireBuzzer(); showToast('❌ 裁判 PIN 碼錯誤！'); }
         }
 
         function copySecretClue() {
-            const temp = document.createElement('textarea');
-            temp.value = state.secretClue;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('📋 已複製秘密提示！');
-            } catch (e) {}
+            const temp = document.createElement('textarea'); temp.value = state.secretClue;
+            document.body.appendChild(temp); temp.select();
+            try { document.execCommand('copy'); showToast('📋 已複製秘密提示！'); } catch (e) {}
             document.body.removeChild(temp);
         }
 
         function backToSetup() {
-            state.isPlaying = false;
-            state.isStandby = false;
-            state.isCountdown = false;
-            stopNativeQrScanner();
-            syncPlayerPresenceToCloud('lobby');
-            switchView('view-setup');
+            state.isPlaying = false; state.isStandby = false; state.isCountdown = false;
+            stopNativeQrScanner(); syncPlayerPresenceToCloud('lobby'); switchView('view-setup');
         }
 
         let toastTimer = null;
         function showToast(msg) {
             const box = document.getElementById('toast-box');
             document.getElementById('toast-text').textContent = msg;
-            box.classList.remove('opacity-0', '-translate-y-3');
-            box.classList.add('opacity-100', 'translate-y-0');
+            box.classList.remove('opacity-0', '-translate-y-3'); box.classList.add('opacity-100', 'translate-y-0');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                box.classList.remove('opacity-100', 'translate-y-0');
-                box.classList.add('opacity-0', '-translate-y-3');
-            }, 2400);
+            toastTimer = setTimeout(() => { box.classList.remove('opacity-100', 'translate-y-0'); box.classList.add('opacity-0', '-translate-y-3'); }, 2400);
         }
     </script>
 </body>
