@@ -8,9 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 QRCode.js 用於生成固定隊伍 QR Code 與列印/下載 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- 引入 jsQR 輕量高速純 JS 解碼器（100% 兼容 iPhone Safari 原生鏡頭，絕不黑屏） -->
+    <!-- 引入 jsQR 輕量高速純 JS 解碼器（兼容 iPhone/iPad Safari 原生鏡頭） -->
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <!-- 引入 PeerJS 讓匯出成獨立網頁後，多部手機依然可免伺服器即時連線同步 -->
+    <!-- 引入 PeerJS 讓多部手機免伺服器即時連線同步 -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <!-- 引入 Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -59,7 +59,6 @@
                 radial-gradient(circle at 88% 90%, rgba(255, 42, 133, 0.07) 0%, transparent 40%);
         }
 
-        /* 雷射掃描線 */
         .laser-beam {
             position: absolute;
             left: 5%;
@@ -71,7 +70,6 @@
             animation: scanLine 2s ease-in-out infinite;
         }
 
-        /* 命中彈出動畫 */
         @keyframes hitPop {
             0% { transform: scale(0.4) translateY(20px); opacity: 0; }
             35% { transform: scale(1.15) translateY(-8px); opacity: 1; }
@@ -82,7 +80,6 @@
             animation: hitPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* 畫面閃光特效 */
         @keyframes flashGreen {
             0% { background-color: rgba(16, 185, 129, 0.45); }
             100% { background-color: transparent; }
@@ -94,36 +91,25 @@
         .flash-hit { animation: flashGreen 0.35s ease-out; }
         .flash-warn { animation: flashRed 0.4s ease-out; }
 
-        /* 原生鏡頭影像強制滿版顯示，徹底解決 iPhone Safari 黑屏問題 */
+        /* 原生鏡頭影像強制滿版顯示，適配 iPhone/iPad Safari */
         #native-video {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
             border-radius: 1.5rem;
+            background-color: #000;
         }
 
-        /* QR Code 置中 */
         .qr-box img, .qr-box canvas {
             margin: 0 auto;
             display: block;
         }
 
-        /* ========================================== */
-        /* 專用 A4 列印樣式 (Print Stylesheet)         */
-        /* 列印時只輸出乾淨的黑白高對比隊伍 QR 貼紙     */
-        /* ========================================== */
         @media print {
-            body * {
-                visibility: hidden !important;
-            }
-            #print-sheet-area, #print-sheet-area * {
-                visibility: visible !important;
-            }
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-            }
+            body * { visibility: hidden !important; }
+            #print-sheet-area, #print-sheet-area * { visibility: visible !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
             #print-sheet-area {
                 position: fixed !important;
                 left: 0 !important;
@@ -149,9 +135,7 @@
                 color: #000000 !important;
                 background: #f1f5f9 !important;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
@@ -167,14 +151,13 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="font-cyber font-black text-base tracking-wider text-white leading-none">QR BATTLE <span class="text-xs text-cyber-yellow">v3.4</span></h1>
-                    <p class="text-[11px] text-cyber-cyan font-bold tracking-wider mt-0.5">iOS/Android 鏡頭與連線完整版</p>
+                    <h1 class="font-cyber font-black text-base tracking-wider text-white leading-none">QR BATTLE <span class="text-xs text-cyber-yellow">v3.5</span></h1>
+                    <p class="text-[11px] text-cyber-cyan font-bold tracking-wider mt-0.5">iOS/iPad/Android 修復版</p>
                 </div>
             </div>
 
-            <!-- 音效開關與列印隊伍碼入口 -->
             <div class="flex items-center gap-2">
-                <button onclick="backToRoleSelect()" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold active:scale-95 transition" title="返回角色/管理台選單">
+                <button onclick="backToRoleSelect()" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold active:scale-95 transition">
                     🏠 主選單
                 </button>
                 <button onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-cyber-cyan hover:bg-slate-800 active:scale-95 transition" title="開關音效">
@@ -186,7 +169,7 @@
                     </svg>
                 </button>
                 <button onclick="openPrintModal()" class="px-3 py-2 rounded-xl bg-cyber-yellow/15 border border-cyber-yellow/60 text-cyber-yellow text-xs font-black flex items-center gap-1.5 hover:bg-cyber-yellow/25 active:scale-95 transition">
-                    <span>🖨️</span> 列印隊伍碼
+                    <span>🖨️</span> 隊伍碼
                 </button>
             </div>
         </div>
@@ -213,8 +196,8 @@
                         <span class="text-[11px] uppercase tracking-widest text-cyber-cyan font-bold">STEP 1 • 多機連線房間</span>
                         <h2 class="text-lg font-black text-white">輸入場地對戰房間碼</h2>
                     </div>
-                    <span id="cloud-status-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 text-[10px] font-bold">
-                        ⏳ 連線中...
+                    <span id="cloud-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold">
+                        🟢 系統就緒
                     </span>
                 </div>
                 <p class="text-xs text-slate-400">所有「對戰用機」與「管理機」請輸入相同的 4 位數房間碼，即可即時同步分數與勝負！</p>
@@ -227,21 +210,15 @@
                 </div>
             </div>
 
-            <!-- 獨立網頁匯出提示框（解決 sites.google.com 內嵌框無法開相機問題） -->
-            <div class="bg-gradient-to-r from-indigo-950/90 to-slate-900/95 rounded-3xl p-4 border border-indigo-500/50 shadow-lg space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="space-y-0.5">
-                        <div class="text-xs font-black text-indigo-300 flex items-center gap-1">
-                            <span>📷</span> 手機開鏡頭必讀（GitHub / Tiiny.host）
-                        </div>
-                        <p class="text-[11px] text-slate-300 leading-snug">
-                            請下載最新 <strong class="text-cyan-300">v3.3 index.html</strong> 上傳覆蓋至 GitHub，並用 <strong class="text-white">Safari / Chrome 直接打開</strong>（網址後加上 <code>?v=3</code> 可強制清除手機舊快取）。
-                        </p>
-                    </div>
-                    <button type="button" onclick="downloadStandaloneHtml()" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black shadow-lg active:scale-95 transition">
-                        ⬇️ 下載 v3.3
-                    </button>
+            <!-- 獨立網頁提示框 -->
+            <div class="bg-gradient-to-r from-indigo-950/90 to-slate-900/95 rounded-3xl p-4 border border-indigo-500/50 shadow-lg space-y-2">
+                <div class="text-xs font-black text-indigo-300 flex items-center gap-1">
+                    <span>📷</span> iPhone / iPad 開鏡頭注意事項
                 </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">
+                    1. 網頁必須部署在 <strong class="text-cyan-300">HTTPS 網址</strong>（如 Tiiny.host / GitHub Pages）。<br>
+                    2. 收到連結後，請務必使用手機原生的 <strong class="text-white">Safari 或 Chrome</strong> 開啟（切勿直接在 WhatsApp / 微信內建視窗打開）。
+                </p>
             </div>
 
             <!-- 選擇本機角色 -->
@@ -249,7 +226,7 @@
                 <span class="text-[11px] uppercase tracking-widest text-cyber-pink font-bold">STEP 2 • 選擇這部裝置的角色</span>
                 <div class="grid grid-cols-1 gap-3">
                     <!-- 角色 A：玩家對戰用機 -->
-                    <button onclick="enterPlayerMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-cyan/15 hover:to-slate-900 border-2 border-cyber-cyan/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
+                    <button type="button" onclick="enterPlayerMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-cyan/15 hover:to-slate-900 border-2 border-cyber-cyan/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl">📱</span>
@@ -261,7 +238,7 @@
                     </button>
 
                     <!-- 角色 B：裁判／管理機 -->
-                    <button onclick="enterAdminMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-yellow/15 hover:to-slate-900 border-2 border-cyber-yellow/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
+                    <button type="button" onclick="enterAdminMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-yellow/15 hover:to-slate-900 border-2 border-cyber-yellow/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl">👑</span>
@@ -279,28 +256,26 @@
         <!-- 畫面 1：玩家對戰機大廳設定 (Player Setup)    -->
         <!-- ========================================== -->
         <section id="view-setup" class="hidden space-y-4">
-            <!-- 頂部房間與切換角色列 -->
             <div class="flex items-center justify-between bg-slate-900/90 px-4 py-2.5 rounded-2xl border border-slate-800">
                 <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded bg-cyber-cyan/20 text-cyber-cyan text-[11px] font-black">📱 對戰用機</span>
                     <span class="text-xs text-slate-400">房間碼：<strong id="player-room-display" class="font-cyber text-white">8888</strong></span>
                 </div>
-                <button onclick="backToRoleSelect()" class="text-xs text-slate-400 hover:text-white underline">切換角色/房號</button>
+                <button type="button" onclick="backToRoleSelect()" class="text-xs text-slate-400 hover:text-white underline">切換角色/房號</button>
             </div>
 
-            <!-- 步驟 1：選擇本機所屬隊伍（分組配對顯示） -->
+            <!-- 步驟 1：選擇本機所屬隊伍 -->
             <div class="bg-slate-900/95 rounded-3xl p-5 border border-slate-800 shadow-xl space-y-3.5">
                 <div class="flex items-center justify-between">
                     <div>
                         <span class="text-[11px] uppercase tracking-widest text-cyber-cyan font-bold">PLAYER SETUP • 身份與對手配對</span>
-                        <h2 class="text-lg font-black text-white">選擇這部手機所屬的隊伍</h2>
+                        <h2 class="text-lg font-black text-white">選擇這部手機/iPad 所屬的隊伍</h2>
                     </div>
-                    <button onclick="openPrintModal()" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyber-yellow border border-slate-700 font-bold transition">
+                    <button type="button" onclick="openPrintModal()" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyber-yellow border border-slate-700 font-bold transition">
                         ⚙️ 管理/列印
                     </button>
                 </div>
 
-                <!-- 專屬目標提示橫幅 -->
                 <div id="setup-target-banner" class="p-3 rounded-2xl bg-slate-950 border border-cyber-cyan/40 flex items-center justify-between gap-2">
                     <span class="text-xs text-slate-300 font-bold">你的本局專屬目標：</span>
                     <span id="setup-target-badge" class="text-xs font-black px-3 py-1 rounded-xl bg-blue-500/20 border border-blue-500 text-blue-400">
@@ -308,10 +283,7 @@
                     </span>
                 </div>
 
-                <!-- 分組隊伍選擇器（預設：組1 黃vs藍、組2 紅vs綠） -->
-                <div id="team-selector-grid" class="space-y-2.5 pt-1">
-                    <!-- 動態渲染分組對戰按鈕 -->
-                </div>
+                <div id="team-selector-grid" class="space-y-2.5 pt-1"></div>
             </div>
 
             <!-- 步驟 2：同場多組對戰規則設定 -->
@@ -321,7 +293,6 @@
                     <h2 class="text-lg font-black text-white">對戰參數配置</h2>
                 </div>
 
-                <!-- 對戰配對規則切換 -->
                 <div class="bg-slate-950/90 p-3 rounded-2xl border border-slate-800">
                     <label class="block text-xs text-slate-400 mb-1.5 font-medium">⚔️ 場地對戰配對規則</label>
                     <select id="select-match-mode" onchange="onMatchModeChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-cyber-cyan/50 text-cyber-cyan text-xs font-black focus:outline-none">
@@ -330,7 +301,6 @@
                     </select>
                 </div>
 
-                <!-- 限時倒數秒數 -->
                 <div>
                     <label class="block text-xs text-slate-400 mb-1.5 font-medium">每局對戰限時（秒）</label>
                     <div class="grid grid-cols-5 gap-1.5">
@@ -343,7 +313,6 @@
                     </div>
                 </div>
 
-                <!-- 冷卻模式與冷卻秒數 -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1 font-medium">防刷分冷卻機制</label>
@@ -363,7 +332,6 @@
                     </div>
                 </div>
 
-                <!-- QR 驗證模式 -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1 font-medium">QR Code 識別模式</label>
@@ -384,7 +352,7 @@
             </div>
 
             <!-- 開始對戰按鈕 -->
-            <button onclick="startBattle()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyber-cyan via-teal-400 to-emerald-400 text-slate-950 font-black text-lg tracking-wider shadow-lg shadow-cyber-cyan/30 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <button type="button" onclick="startBattle()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyber-cyan via-teal-400 to-emerald-400 text-slate-950 font-black text-lg tracking-wider shadow-lg shadow-cyber-cyan/30 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
@@ -396,21 +364,19 @@
         <!-- 畫面 1B：管理機 / 裁判台監控中心 (Admin)     -->
         <!-- ========================================== -->
         <section id="view-admin" class="hidden space-y-4">
-            <!-- 頂部管理機狀態列 -->
             <div class="flex items-center justify-between bg-slate-900/95 px-4 py-3 rounded-2xl border border-cyber-yellow/50 shadow-lg">
                 <div class="flex items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-lg bg-cyber-yellow/20 border border-cyber-yellow text-cyber-yellow text-xs font-black">👑 管理機</span>
                     <span class="text-xs text-slate-300">房間：<strong id="admin-room-display" class="font-cyber text-cyber-cyan text-sm">8888</strong></span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="resetRoomScores()" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 text-red-300 text-[11px] font-bold transition">
+                    <button type="button" onclick="resetRoomScores()" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 text-red-300 text-[11px] font-bold transition">
                         🗑️ 清空分數開新局
                     </button>
-                    <button onclick="backToRoleSelect()" class="text-xs text-slate-400 hover:text-white underline">退出</button>
+                    <button type="button" onclick="backToRoleSelect()" class="text-xs text-slate-400 hover:text-white underline">退出</button>
                 </div>
             </div>
 
-            <!-- 秘密提示設定與發送給勝出者 -->
             <div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-2.5">
                 <div class="flex items-center justify-between">
                     <label class="text-xs text-cyber-yellow font-black">🔐 勝利秘密提示內容（管理機設定）</label>
@@ -427,12 +393,8 @@
                 </div>
             </div>
 
-            <!-- 即時對戰組別戰況與勝負判定面板 -->
-            <div id="admin-pairs-container" class="space-y-3">
-                <!-- 動態渲染：對戰組 1 (黃 vs 藍)、對戰組 2 (紅 vs 綠) 的即時比分條與勝出皇冠 -->
-            </div>
+            <div id="admin-pairs-container" class="space-y-3"></div>
 
-            <!-- 全場所有連線裝置與即時動態日誌 -->
             <div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-black text-slate-300 uppercase tracking-wider">📡 全場即時得分動態與連線裝置</h3>
@@ -449,7 +411,6 @@
         <!-- ========================================== -->
         <section id="view-battle" class="hidden flex-1 flex flex-col justify-between space-y-3">
             
-            <!-- 所屬隊伍與指定目標雙欄橫幅 -->
             <div class="grid grid-cols-2 gap-2">
                 <div id="hud-my-team-banner" class="px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg">
                     <span class="text-[10px] font-bold text-slate-300">本機所屬隊伍：</span>
@@ -468,7 +429,6 @@
                 </div>
             </div>
 
-            <!-- 倒數計時與即時得分面板 -->
             <div class="grid grid-cols-2 gap-3">
                 <div id="timer-card" class="bg-slate-900/95 rounded-2xl p-3 border border-slate-700 flex flex-col items-center justify-center">
                     <span class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">剩餘時間 (TIME)</span>
@@ -486,11 +446,9 @@
 
             <!-- 相機掃描觀景窗 -->
             <div id="scanner-viewport" class="relative w-full aspect-[4/5] max-h-[50vh] bg-slate-950 rounded-3xl overflow-hidden border-2 border-slate-800 shadow-2xl flex items-center justify-center">
-                <!-- 原生 iOS/Android 鏡頭影像與隱藏掃描畫布 -->
                 <video id="native-video" playsinline webkit-playsinline autoplay muted class="w-full h-full object-cover"></video>
                 <canvas id="qr-canvas" class="hidden"></canvas>
 
-                <!-- 切換鏡頭 / 手動喚醒按鈕（右上角） -->
                 <div class="absolute top-3 right-3 z-20 flex gap-1.5">
                     <button type="button" onclick="switchCameraFacing()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-[11px] font-bold backdrop-blur-md active:scale-95">
                         🔄 切換前後鏡
@@ -500,13 +458,11 @@
                 <!-- 相機失敗備用提示 -->
                 <div id="camera-fallback-ui" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-5 text-center z-20">
                     <div class="text-3xl mb-1.5">📷</div>
-                    <h3 class="text-base font-bold text-white mb-1">鏡頭未能自動顯示</h3>
-                    <p id="camera-error-msg" class="text-xs text-amber-300 mb-3 leading-relaxed">請確認沒有在 WhatsApp 內建瀏覽器開啟，或點擊下方按鈕重新授權！</p>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <button type="button" onclick="startNativeQrScanner(true)" class="px-4 py-2 rounded-xl bg-cyber-cyan text-slate-950 text-xs font-black shadow">
-                            🎥 點擊喚醒鏡頭
-                        </button>
-                    </div>
+                    <h3 class="text-base font-bold text-white mb-1">無法開啟手機/iPad 鏡頭</h3>
+                    <p id="camera-error-msg" class="text-xs text-amber-300 mb-3 leading-relaxed">請確認使用 HTTPS 網址並用 Safari/Chrome 開啟，或允許相機權限！</p>
+                    <button type="button" onclick="startNativeQrScanner(true)" class="px-4 py-2 rounded-xl bg-cyber-cyan text-slate-950 text-xs font-black shadow">
+                        🎥 重新請求鏡頭權限
+                    </button>
                 </div>
 
                 <!-- 瞄準準星與雷射線 -->
@@ -518,7 +474,6 @@
                         <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-cyber-cyan rounded-br-xl"></div>
                         <div class="laser-beam"></div>
 
-                        <!-- 全域冷卻遮罩（僅全域冷卻模式顯示） -->
                         <div id="global-cooldown-overlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center">
                             <span class="text-cyber-yellow font-cyber font-black text-lg">COOLDOWN</span>
                             <span id="global-cooldown-text" class="text-white font-bold text-xs mt-1">充能中 2.5s...</span>
@@ -526,33 +481,27 @@
                     </div>
                 </div>
 
-                <!-- 命中 / 警告彈出動畫層 -->
                 <div id="hit-feedback-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center z-20"></div>
 
-                <!-- 底部即時戰報與各敵隊冷卻狀態 -->
                 <div class="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 z-10 space-y-1">
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-300 font-bold truncate max-w-[72%]" id="last-scanned-label">瞄準敵隊身上的印刷 QR Code...</span>
                         <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">SCANNING</span>
                     </div>
-                    <!-- 顯示正在冷卻中的特定隊伍小標籤 -->
                     <div id="per-team-cooldown-bar" class="flex flex-wrap gap-1.5 empty:hidden pt-0.5"></div>
                 </div>
             </div>
 
             <!-- 底部模擬測試與提前結算列 -->
             <div class="space-y-2">
-                <!-- 模擬掃描工具列（方便無鏡頭測試或裁判示範） -->
                 <div class="flex gap-2">
-                    <select id="sim-target-select" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 font-bold focus:outline-none">
-                        <!-- 動態填入所有隊伍供測試 -->
-                    </select>
-                    <button onclick="triggerSimulatedScan()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-cyber-cyan/40 text-cyber-cyan font-bold text-xs whitespace-nowrap transition">
+                    <select id="sim-target-select" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 font-bold focus:outline-none"></select>
+                    <button type="button" onclick="triggerSimulatedScan()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-cyber-cyan/40 text-cyber-cyan font-bold text-xs whitespace-nowrap transition">
                         🎯 模擬掃描此碼
                     </button>
                 </div>
 
-                <button onclick="finishBattle()" class="w-full py-2.5 rounded-xl bg-slate-900/80 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-800 text-xs font-bold transition">
+                <button type="button" onclick="finishBattle()" class="w-full py-2.5 rounded-xl bg-slate-900/80 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-800 text-xs font-bold transition">
                     結束對戰並顯示裁判結算卡
                 </button>
             </div>
@@ -562,8 +511,6 @@
         <!-- 畫面 3：裁判結算戰績卡與秘密提示解鎖         -->
         <!-- ========================================== -->
         <section id="view-result" class="hidden space-y-4">
-            
-            <!-- 高對比裁判核對戰績卡 -->
             <div id="result-scorecard" class="bg-slate-900 rounded-3xl p-5 border-2 shadow-2xl relative overflow-hidden">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
                     <div>
@@ -576,7 +523,6 @@
                     </div>
                 </div>
 
-                <!-- 戰績核心數據三欄 -->
                 <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/80 p-3 rounded-2xl border border-slate-800 mb-4">
                     <div>
                         <div class="text-[11px] text-cyber-cyan font-bold">總有效擊中</div>
@@ -592,24 +538,19 @@
                     </div>
                 </div>
 
-                <!-- 指定對手與戰果明細 -->
                 <div>
                     <h3 class="text-xs font-bold text-slate-400 mb-2">📊 擊中對手戰果明細：</h3>
-                    <div id="res-team-breakdown" class="grid grid-cols-1 gap-2">
-                        <!-- 動態填入戰果明細 -->
-                    </div>
+                    <div id="res-team-breakdown" class="grid grid-cols-1 gap-2"></div>
                 </div>
             </div>
 
-            <!-- 秘密提示解鎖區塊（支援管理機遠端頒發自動彈出！） -->
             <div id="clue-unlock-card" class="rounded-3xl p-5 transition-all">
-                <!-- 狀態 A：已解鎖（由管理機遠端頒發或達標解鎖） -->
                 <div id="clue-unlocked-state" class="hidden space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black animate-bounce">
                             🏆 恭喜勝出！秘密提示已解鎖！
                         </span>
-                        <button onclick="copySecretClue()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-slate-700 transition">
+                        <button type="button" onclick="copySecretClue()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-slate-700 transition">
                             📋 複製提示
                         </button>
                     </div>
@@ -618,7 +559,6 @@
                     </div>
                 </div>
 
-                <!-- 狀態 B：等待管理機判定勝出並頒發提示 -->
                 <div id="clue-locked-state" class="hidden space-y-3 text-center">
                     <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-slate-800 text-cyber-yellow text-xl animate-pulse">📡</div>
                     <div>
@@ -626,13 +566,12 @@
                         <p id="locked-reason-text" class="text-xs text-slate-400 mt-1">管理機正在比對雙方分數，若本隊勝出，管理機按下頒發後此畫面會自動解鎖提示！</p>
                     </div>
 
-                    <!-- 備用本地 PIN 碼解鎖（離線時可用） -->
                     <div class="pt-3 border-t border-slate-800/80 flex flex-col items-center gap-2">
                         <span class="text-[10px] text-slate-500">或由裁判現場輸入備用 PIN 碼 (預設 1234) 直接解鎖：</span>
                         <div class="flex items-center gap-2">
                             <input type="password" id="input-unlock-pin" maxlength="6" placeholder="PIN碼"
                                 class="w-24 text-center py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-cyber font-bold text-xs focus:outline-none focus:border-cyber-cyan">
-                            <button onclick="verifyRefereeUnlock()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+                            <button type="button" onclick="verifyRefereeUnlock()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
                                 現場解鎖
                             </button>
                         </div>
@@ -640,12 +579,11 @@
                 </div>
             </div>
 
-            <!-- 底部重玩按鈕 -->
             <div class="grid grid-cols-2 gap-3 pt-1">
-                <button onclick="backToSetup()" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
+                <button type="button" onclick="backToSetup()" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
                     ⚙️ 返回大廳 / 換隊
                 </button>
-                <button onclick="startBattle()" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">
+                <button type="button" onclick="startBattle()" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">
                     🔥 再戰一局
                 </button>
             </div>
@@ -658,67 +596,42 @@
     <!-- ========================================== -->
     <div id="modal-print-qr" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md overflow-y-auto p-4 no-print">
         <div class="max-w-2xl mx-auto bg-slate-900 rounded-3xl border border-slate-700 p-5 sm:p-6 space-y-5 my-4 shadow-2xl">
-            
-            <!-- 彈窗頂部 -->
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
                 <div>
                     <span class="text-xs font-bold text-cyber-yellow tracking-wider uppercase">FIXED QR GENERATOR</span>
                     <h2 class="text-xl font-black text-white">固定隊伍 QR Code 管理與列印</h2>
                 </div>
-                <button onclick="closePrintModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
+                <button type="button" onclick="closePrintModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
             </div>
 
-            <!-- 說明與操作列 -->
             <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    每張卡片已自動標註<strong class="text-cyber-yellow">「指定對戰目標」</strong>（例如黃隊卡片會印上對戰目標：藍隊）。同隊多人可列印多份相同隊伍碼！
+                    每張卡片已自動標註<strong class="text-cyber-yellow">「指定對戰目標」</strong>。同隊多人可列印多份相同隊伍碼！
                 </p>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="addNewPair()" id="btn-add-team" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-cyber-cyan/40 transition">
+                    <button type="button" onclick="addNewPair()" id="btn-add-team" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyber-cyan text-xs font-bold border border-cyber-cyan/40 transition">
                         + 新增一組 (紫vs橙)
                     </button>
-                    <button onclick="triggerPrintSheet()" class="px-4 py-2 rounded-xl bg-cyber-yellow hover:bg-yellow-300 text-slate-950 text-xs font-black shadow-lg transition flex items-center gap-1.5">
+                    <button type="button" onclick="triggerPrintSheet()" class="px-4 py-2 rounded-xl bg-cyber-yellow hover:bg-yellow-300 text-slate-950 text-xs font-black shadow-lg transition flex items-center gap-1.5">
                         <span>🖨️</span> 一鍵列印 A4 紙
                     </button>
                 </div>
             </div>
 
-            <!-- 隊伍卡片預覽與編輯網格 -->
-            <div id="print-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- 動態渲染各隊固定 QR Code 卡片 -->
-            </div>
+            <div id="print-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
             <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-                <button onclick="resetDefaultTeams()" class="text-xs text-slate-500 hover:text-slate-300 underline">恢復預設兩組 (黃vs藍、紅vs綠)</button>
-                <button onclick="closePrintModal()" class="px-6 py-2.5 rounded-xl bg-cyber-cyan text-slate-950 font-black text-sm">完成並儲存</button>
+                <button type="button" onclick="resetDefaultTeams()" class="text-xs text-slate-500 hover:text-slate-300 underline">恢復預設兩組 (黃vs藍、紅vs綠)</button>
+                <button type="button" onclick="closePrintModal()" class="px-6 py-2.5 rounded-xl bg-cyber-cyan text-slate-950 font-black text-sm">完成並儲存</button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 隱藏的 A4 專用列印排版區 (僅列印時顯示)      -->
-    <!-- ========================================== -->
     <div id="print-sheet-area" class="hidden"></div>
-
-    <!-- Firebase SDK (用於對戰用機與管理機即時連線同步) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // 掛載 Firebase 工具供主腳本使用
-        window.fbTools = {
-            initializeApp, getAuth, signInAnonymously, signInWithCustomToken,
-            getFirestore, doc, setDoc, onSnapshot, collection, addDoc
-        };
-        if (window.initCloudSync) {
-            window.initCloudSync();
-        }
-    </script>
 
     <script>
         // ==========================================
-        // 1. 預設隊伍色票與分組配對定義（黃vs藍、紅vs綠）
+        // 1. 預設隊伍色票與分組配對定義
         // ==========================================
         const COLOR_PALETTE = [
             { id: 'YELLOW', name: '黃隊 YELLOW', emoji: '🟡', pairId: 'A', opponentId: 'BLUE',   hex: '#eab308', bgClass: 'bg-yellow-500/20',  borderClass: 'border-yellow-500',  textClass: 'text-yellow-400',  dotClass: 'bg-yellow-400' },
@@ -729,18 +642,15 @@
             { id: 'ORANGE', name: '橙隊 ORANGE', emoji: '🟠', pairId: 'C', opponentId: 'PURPLE', hex: '#f97316', bgClass: 'bg-orange-500/20',  borderClass: 'border-orange-500',  textClass: 'text-orange-400',  dotClass: 'bg-orange-500' }
         ];
 
-        // 固定 QR Code 內容前綴，確保印刷後永久有效
         const QR_PREFIX = 'QRBATTLE:TEAM_';
-
-        // 產生本機唯一裝置識別碼
         const DEVICE_ID = 'DEV_' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
         let state = {
-            role: 'none',             // 'player' (對戰用機) 或 'admin' (管理機)
-            roomCode: '8888',         // 多機連線房間碼
+            role: 'none',
+            roomCode: '8888',
             teams: [],
             myTeamId: 'YELLOW',
-            matchMode: 'paired',      // 'paired' (黃vs藍, 紅vs綠) 或 'ffa' (全場混戰)
+            matchMode: 'paired',
             duration: 60,
             cooldownMode: 'per_team',
             cooldownSec: 3.0,
@@ -750,7 +660,6 @@
             refereePin: '1234',
             soundEnabled: true,
 
-            // 對戰進行中即時狀態
             isPlaying: false,
             timeRemaining: 60,
             score: 0,
@@ -759,14 +668,6 @@
             teamCooldowns: {},
             globalCooldownUntil: 0,
 
-            // 雲端同步狀態
-            cloudReady: false,
-            db: null,
-            user: null,
-            appId: 'qr-battle-default',
-            unsubScores: null,
-            unsubRoomMeta: null,
-            // P2P 跨裝置連線狀態（用於匯出成獨立網頁後的多機連線）
             peer: null,
             hostConn: null,
             clientConns: {},
@@ -794,94 +695,92 @@
         ];
 
         // ==========================================
-        // 2. 初始化、雲端即時連線與角色切換
+        // 2. 初始化與角色切換（修復原本遺漏的函式）
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
-            // 強制確保每次打開網頁都先停留在「選擇角色（對戰機/管理台）」首頁
             switchView('view-role-select');
             loadSavedState();
             renderTeamSelector();
             updateSetupTargetBanner();
             populateSimulatorDropdown();
-
-            // 啟動雲端連線，並加上 3 秒超時防卡死保護
-            if (window.fbTools && !state.cloudReady) {
-                window.initCloudSync();
-            }
-            setTimeout(() => {
-                const badge = document.getElementById('cloud-status-badge');
-                if (badge && badge.textContent.includes('連線中')) {
-                    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold';
-                    badge.textContent = '🟢 本機就緒 (可立即開始)';
-                }
-            }, 2500);
         });
 
-        window.initCloudSync = async function() {
-            const badge = document.getElementById('cloud-status-badge');
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config || !window.fbTools) {
-                    if (badge) {
-                        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold';
-                        badge.textContent = '🟢 本機就緒 (可立即開始)';
-                    }
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                state.appId = typeof __app_id !== 'undefined' ? __app_id : 'qr-battle-default';
+        function generateRandomRoom() {
+            const code = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('input-room-code').value = code;
+            state.roomCode = code;
+            saveSettings();
+            playBeep(660, 0.08, 'sine');
+            showToast(`🎲 已產生新房間碼：${code}`);
+        }
 
-                const app = window.fbTools.initializeApp(firebaseConfig);
-                const auth = window.fbTools.getAuth(app);
-                state.db = window.fbTools.getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await window.fbTools.signInWithCustomToken(auth, __initial_auth_token);
-                    state.user = cred.user;
-                } else {
-                    const cred = await window.fbTools.signInAnonymously(auth);
-                    state.user = cred.user;
-                }
-
-                state.cloudReady = true;
-                if (badge) {
-                    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold';
-                    badge.textContent = '🟢 雲端連線就緒';
-                }
-            } catch (err) {
-                console.warn('雲端初始化切換為本機模式:', err);
-                if (badge) {
-                    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-bold';
-                    badge.textContent = '🟢 本機就緒 (可立即開始)';
-                }
-                // 啟動 PeerJS 跨裝置連線（當網頁部署到獨立 HTTPS 網址時自動接手多機同步，並安全攔截沙盒 WebSocket 限制）
-        function initP2PRoomSync() {
-            if (typeof Peer === 'undefined') return;
-            // 偵測若處於受限的內嵌預覽沙盒 (iFrame)，跳過外部 WebSocket 連線以避免 SecurityError
-            const isEmbeddedSandbox = (window.self !== window.top) && (
-                window.location.hostname.includes('googleusercontent') ||
-                window.location.hostname.includes('webcontainer') ||
-                window.location.protocol === 'about:' ||
-                window.location.protocol === 'blob:'
-            );
-            if (isEmbeddedSandbox) {
-                console.info('目前處於內嵌預覽沙盒，已自動略過外部 WebSocket 連線。');
+        function enterPlayerMode() {
+            const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!code) {
+                showToast('⚠️ 請先輸入房間碼！');
                 return;
             }
+            state.roomCode = code;
+            state.role = 'player';
+            saveSettings();
+            document.getElementById('player-room-display').textContent = state.roomCode;
+            initP2PRoomSync();
+            switchView('view-setup');
+            playBeep(580, 0.08, 'sine');
+        }
 
+        function enterAdminMode() {
+            const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!code) {
+                showToast('⚠️ 請先輸入房間碼！');
+                return;
+            }
+            state.roomCode = code;
+            state.role = 'admin';
+            saveSettings();
+            document.getElementById('admin-room-display').textContent = state.roomCode;
+            initP2PRoomSync();
+            renderAdminDashboard();
+            switchView('view-admin');
+            playBeep(720, 0.08, 'sine');
+        }
+
+        function backToRoleSelect() {
+            state.isPlaying = false;
+            clearInterval(state.timerInterval);
+            clearInterval(state.cooldownUiInterval);
+            stopNativeQrScanner();
+            if (state.peer) {
+                try { state.peer.destroy(); } catch (e) {}
+                state.peer = null;
+            }
+            state.role = 'none';
+            switchView('view-role-select');
+        }
+
+        // ==========================================
+        // 2.5 PeerJS 跨裝置即時連線同步
+        // ==========================================
+        function initP2PRoomSync() {
+            if (typeof Peer === 'undefined') return;
             if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
 
-            const hostPeerId = `qrbattle-room-${state.roomCode}-admin`;
+            const badge = document.getElementById('cloud-status-badge');
+            const hostPeerId = `qrbattle-v35-room-${state.roomCode}-admin`;
 
             try {
                 if (state.role === 'admin') {
                     const peer = new Peer(hostPeerId);
                     state.peer = peer;
                     peer.on('open', () => {
-                        const badge = document.getElementById('cloud-status-badge');
-                        if (badge) badge.textContent = '🟢 管理機 P2P 房間已開啟';
+                        if (badge) badge.textContent = `🟢 管理機房間 ${state.roomCode} 已連線`;
+                        showToast(`👑 管理機房間 ${state.roomCode} 已開啟，等待對戰機加入`);
                     });
                     peer.on('error', (err) => {
-                        console.warn('P2P 管理機連線受限（已自動切換本機模式）:', err.type || err.message);
+                        console.warn('P2P Admin warning:', err);
+                        if (err.type === 'unavailable-id') {
+                            showToast('⚠️ 此房間已有另一部管理機在線！');
+                        }
                     });
                     peer.on('connection', (conn) => {
                         state.clientConns[conn.peer] = conn;
@@ -902,100 +801,37 @@
                 } else if (state.role === 'player') {
                     const peer = new Peer();
                     state.peer = peer;
-                    peer.on('error', (err) => {
-                        console.warn('P2P 對戰機連線受限（已自動切換本機模式）:', err.type || err.message);
-                    });
                     peer.on('open', () => {
-                        try {
-                            const conn = peer.connect(hostPeerId, { reliable: true });
-                            state.hostConn = conn;
-                            conn.on('open', () => {
-                                syncPlayerPresenceToCloud('standby');
-                            });
-                            conn.on('data', (msg) => {
-                                if (msg && msg.type === 'ROOM_META' && msg.payload) {
-                                    const data = msg.payload;
-                                    state.roomMeta = data;
-                                    state.secretClue = data.secretClue || state.secretClue;
-                                    if (data.resetVersion > state.lastResetVersion) {
-                                        state.lastResetVersion = data.resetVersion;
-                                        state.score = 0;
-                                        state.ignoredScans = 0;
-                                        state.hitCountsByTeam = {};
-                                        document.getElementById('battle-score').textContent = '0';
-                                        syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : 'standby');
-                                        showToast('🔄 管理機已重置全場分數，準備開始新局！');
-                                    }
-                                    checkIfMyTeamWonFromAdmin();
+                        const conn = peer.connect(hostPeerId, { reliable: true });
+                        state.hostConn = conn;
+                        conn.on('open', () => {
+                            syncPlayerPresenceToCloud('standby');
+                            showToast(`✅ 已成功連入房間 ${state.roomCode} 管理機！`);
+                        });
+                        conn.on('data', (msg) => {
+                            if (msg && msg.type === 'ROOM_META' && msg.payload) {
+                                const data = msg.payload;
+                                state.roomMeta = data;
+                                state.secretClue = data.secretClue || state.secretClue;
+                                if (data.resetVersion > state.lastResetVersion) {
+                                    state.lastResetVersion = data.resetVersion;
+                                    state.score = 0;
+                                    state.ignoredScans = 0;
+                                    state.hitCountsByTeam = {};
+                                    document.getElementById('battle-score').textContent = '0';
+                                    syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : 'standby');
+                                    showToast('🔄 管理機已重置全場分數，準備開始新局！');
                                 }
-                            });
-                        } catch (connErr) {
-                            console.warn('P2P 連線建立略過:', connErr);
-                        }
+                                checkIfMyTeamWonFromAdmin();
+                            }
+                        });
+                    });
+                    peer.on('error', (err) => {
+                        console.warn('P2P Player warning:', err);
                     });
                 }
             } catch (e) {
-                console.warn('瀏覽器環境限制外部 WebSocket，已自動降級為本機/雲端模式:', e);
-            }
-        }
-
-        // 啟動 PeerJS 跨裝置連線（當網頁部署到獨立 HTTPS 網址時自動接手多機同步）
-        function initP2PRoomSync() {
-            if (typeof Peer === 'undefined') return;
-            if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
-
-            const hostPeerId = `qrbattle-room-${state.roomCode}-admin`;
-
-            if (state.role === 'admin') {
-                const peer = new Peer(hostPeerId);
-                state.peer = peer;
-                peer.on('open', () => {
-                    const badge = document.getElementById('cloud-status-badge');
-                    if (badge) badge.textContent = '🟢 管理機 P2P 房間已開啟';
-                });
-                peer.on('connection', (conn) => {
-                    state.clientConns[conn.peer] = conn;
-                    conn.on('data', (msg) => {
-                        if (msg && msg.type === 'PLAYER_SYNC' && msg.payload) {
-                            state.p2pDevicesMap[msg.payload.deviceId] = msg.payload;
-                            state.allRoomDevices = Object.values(state.p2pDevicesMap);
-                            renderAdminDashboard();
-                        }
-                    });
-                    conn.on('open', () => {
-                        conn.send({ type: 'ROOM_META', payload: state.roomMeta });
-                    });
-                    conn.on('close', () => {
-                        delete state.clientConns[conn.peer];
-                    });
-                });
-            } else if (state.role === 'player') {
-                const peer = new Peer();
-                state.peer = peer;
-                peer.on('open', () => {
-                    const conn = peer.connect(hostPeerId, { reliable: true });
-                    state.hostConn = conn;
-                    conn.on('open', () => {
-                        syncPlayerPresenceToCloud('standby');
-                    });
-                    conn.on('data', (msg) => {
-                        if (msg && msg.type === 'ROOM_META' && msg.payload) {
-                            const data = msg.payload;
-                            state.roomMeta = data;
-                            state.secretClue = data.secretClue || state.secretClue;
-                            if (data.resetVersion > state.lastResetVersion) {
-                                state.lastResetVersion = data.resetVersion;
-                                state.score = 0;
-                                state.ignoredScans = 0;
-                                state.hitCountsByTeam = {};
-                                document.getElementById('battle-score').textContent = '0';
-                                syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : 'standby');
-                                showToast('🔄 管理機已重置全場分數，準備開始新局！');
-                            }
-                            checkIfMyTeamWonFromAdmin();
-                        }
-                    });
-                });
+                console.warn('P2P init fallback:', e);
             }
         }
 
@@ -1008,66 +844,7 @@
             });
         }
 
-        // 訂閱指定房間的即時分數與管理員指令
-        function subscribeToRoomCloud() {
-            // 同時啟動 P2P 連線，確保獨立網址環境也能多機同步
-            initP2PRoomSync();
-
-            if (!state.cloudReady || !state.db || !state.user) return;
-            if (state.unsubScores) state.unsubScores();
-            if (state.unsubRoomMeta) state.unsubRoomMeta();
-
-            const { doc, collection, onSnapshot } = window.fbTools;
-            const roomMetaRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_meta_${state.roomCode}`, 'config');
-            const devicesColRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_devices_${state.roomCode}`);
-
-            // 1. 監聽房間設定、提示內容、頒獎名單與新局重置指令
-            state.unsubRoomMeta = onSnapshot(roomMetaRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
-                    state.roomMeta = {
-                        secretClue: data.secretClue || state.secretClue,
-                        winners: data.winners || {},
-                        resetVersion: data.resetVersion || 1
-                    };
-                    state.secretClue = state.roomMeta.secretClue;
-
-                    if (state.role === 'admin') {
-                        const clueBox = document.getElementById('input-secret-clue');
-                        if (document.activeElement !== clueBox) {
-                            clueBox.value = state.roomMeta.secretClue;
-                        }
-                        renderAdminDashboard();
-                    } else if (state.role === 'player') {
-                        // 檢查管理機是否按下了「清空分數開新局」
-                        if (state.roomMeta.resetVersion > state.lastResetVersion) {
-                            state.lastResetVersion = state.roomMeta.resetVersion;
-                            state.score = 0;
-                            state.ignoredScans = 0;
-                            state.hitCountsByTeam = {};
-                            document.getElementById('battle-score').textContent = '0';
-                            syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : 'standby');
-                            showToast('🔄 管理機已重置全場分數，準備開始新局！');
-                        }
-                        // 檢查管理機是否頒發了勝利提示給本隊！
-                        checkIfMyTeamWonFromAdmin();
-                    }
-                }
-            }, (err) => console.warn('Room meta snapshot error:', err));
-
-            // 2. 監聽房間內所有對戰機的即時得分
-            state.unsubScores = onSnapshot(devicesColRef, (snapshot) => {
-                const list = [];
-                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-                state.allRoomDevices = list;
-                if (state.role === 'admin') {
-                    renderAdminDashboard();
-                }
-            }, (err) => console.warn('Devices snapshot error:', err));
-        }
-
-        // 對戰機將即時分數回報給管理機
-        async function syncPlayerPresenceToCloud(statusStr = 'playing') {
+        function syncPlayerPresenceToCloud(statusStr = 'playing') {
             if (state.role !== 'player') return;
             const myTeam = getTeamById(state.myTeamId);
             const payload = {
@@ -1080,28 +857,15 @@
                 updatedAt: Date.now()
             };
 
-            // 1. 透過 P2P 傳送給管理機（獨立網址環境）
             if (state.hostConn && state.hostConn.open) {
                 try { state.hostConn.send({ type: 'PLAYER_SYNC', payload }); } catch (e) {}
             }
-
-            // 2. 透過雲端資料庫同步（內嵌環境）
-            if (!state.cloudReady || !state.db || !state.user) return;
-            try {
-                const { doc, setDoc } = window.fbTools;
-                const devRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_devices_${state.roomCode}`, DEVICE_ID);
-                await setDoc(devRef, payload, { merge: true });
-            } catch (e) {
-                console.warn('同步分數至管理機失敗:', e);
-            }
         }
 
-        // 檢查管理機是否已將本隊設為勝出並派發提示
         function checkIfMyTeamWonFromAdmin() {
             if (state.role !== 'player') return;
             const isWinner = state.roomMeta.winners && state.roomMeta.winners[state.myTeamId];
             if (isWinner) {
-                // 若玩家目前在結算畫面，立即解鎖提示並播放勝利音效
                 const resView = document.getElementById('view-result');
                 if (!resView.classList.contains('hidden')) {
                     const wasLocked = !document.getElementById('clue-locked-state').classList.contains('hidden');
@@ -1112,7 +876,6 @@
                         showToast('🏆 管理機已判定本隊勝出並頒發提示！');
                     }
                 } else if (!state.isPlaying) {
-                    // 若在等待大廳收到頒獎，自動跳轉到結算畫面展示提示
                     renderResultCard();
                     unlockSecretClue();
                     switchView('view-result');
@@ -1123,28 +886,18 @@
         }
 
         // ==========================================
-        // 2.5 管理機專屬邏輯：即時排行、勝負判定與頒發提示
+        // 3. 管理機專屬邏輯
         // ==========================================
-        async function saveAdminClueToCloud() {
+        function saveAdminClueToCloud() {
             const text = document.getElementById('input-secret-clue').value.trim();
             state.secretClue = text;
             state.roomMeta.secretClue = text;
             saveSettings();
             broadcastP2PRoomMeta();
-
-            if (!state.cloudReady || !state.db || !state.user) return;
-            try {
-                const { doc, setDoc } = window.fbTools;
-                const roomMetaRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_meta_${state.roomCode}`, 'config');
-                await setDoc(roomMetaRef, {
-                    secretClue: text,
-                    updatedAt: Date.now()
-                }, { merge: true });
-                showToast('💾 秘密提示已同步更新');
-            } catch (e) {}
+            showToast('💾 秘密提示已同步更新');
         }
 
-        async function awardClueToTeam(teamId) {
+        function awardClueToTeam(teamId) {
             const team = getTeamById(teamId);
             const currentClue = document.getElementById('input-secret-clue').value.trim() || state.secretClue;
             const updatedWinners = { ...(state.roomMeta.winners || {}), [teamId]: true };
@@ -1152,28 +905,11 @@
             state.roomMeta.winners = updatedWinners;
             broadcastP2PRoomMeta();
             renderAdminDashboard();
-
-            if (!state.cloudReady || !state.db || !state.user) {
-                playVictorySound();
-                showToast(`🏆 已透過房間連線發送秘密提示給【${team ? team.name : teamId}】！`);
-                return;
-            }
-            try {
-                const { doc, setDoc } = window.fbTools;
-                const roomMetaRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_meta_${state.roomCode}`, 'config');
-                await setDoc(roomMetaRef, {
-                    secretClue: currentClue,
-                    winners: updatedWinners,
-                    updatedAt: Date.now()
-                }, { merge: true });
-                playVictorySound();
-                showToast(`🏆 已將秘密提示發送給【${team ? team.name : teamId}】的手機！`);
-            } catch (e) {
-                showToast('❌ 發送失敗，請重試');
-            }
+            playVictorySound();
+            showToast(`🏆 已將秘密提示發送給【${team ? team.name : teamId}】！`);
         }
 
-        async function resetRoomScores() {
+        function resetRoomScores() {
             const nextVer = (state.roomMeta.resetVersion || 1) + 1;
             state.roomMeta.winners = {};
             state.roomMeta.resetVersion = nextVer;
@@ -1185,29 +921,8 @@
             state.allRoomDevices = Object.values(state.p2pDevicesMap);
             broadcastP2PRoomMeta();
             renderAdminDashboard();
-
-            if (!state.cloudReady || !state.db || !state.user) {
-                playBeep(520, 0.12, 'sine');
-                showToast('🔄 已清空全場分數並重置頒獎狀態！');
-                return;
-            }
-            try {
-                const { doc, setDoc } = window.fbTools;
-                const roomMetaRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_meta_${state.roomCode}`, 'config');
-                await setDoc(roomMetaRef, {
-                    winners: {},
-                    resetVersion: nextVer,
-                    updatedAt: Date.now()
-                }, { merge: true });
-
-                // 同時把目前列表上的裝置分數歸零
-                for (const dev of state.allRoomDevices) {
-                    const devRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `qrbattle_devices_${state.roomCode}`, dev.id || dev.deviceId);
-                    await setDoc(devRef, { score: 0, ignoredScans: 0, status: 'standby' }, { merge: true });
-                }
-                playBeep(520, 0.12, 'sine');
-                showToast('🔄 已清空全場分數並重置頒獎狀態！');
-            } catch (e) {}
+            playBeep(520, 0.12, 'sine');
+            showToast('🔄 已清空全場分數並重置頒獎狀態！');
         }
 
         function renderAdminDashboard() {
@@ -1215,7 +930,6 @@
             const feedEl = document.getElementById('admin-live-feed');
             const countEl = document.getElementById('admin-device-count');
 
-            // 彙整每支隊伍的總得分（支援同隊多部手機累加）
             const teamTotals = {};
             const teamDevicesCount = {};
             state.teams.forEach(t => {
@@ -1236,7 +950,6 @@
             const viewMode = adminModeEl ? adminModeEl.value : 'paired';
 
             if (viewMode === 'ffa') {
-                // 全場混戰總排行榜模式
                 const rankedTeams = [...state.teams].sort((a, b) => (teamTotals[b.id] || 0) - (teamTotals[a.id] || 0));
                 const topScore = Math.max(0, ...rankedTeams.map(t => teamTotals[t.id] || 0));
 
@@ -1261,7 +974,7 @@
                                 <span class="text-[10px] text-slate-400">${devNum} 機在線</span>
                                 <span class="font-cyber text-2xl font-black ${color.textClass}">${score} 分</span>
                             </div>
-                            <button onclick="awardClueToTeam('${team.id}')"
+                            <button type="button" onclick="awardClueToTeam('${team.id}')"
                                 class="w-full py-1.5 rounded-xl text-[11px] font-black transition ${
                                     isAwarded ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300' : 'bg-cyber-yellow text-slate-950 hover:brightness-110'
                                 }">
@@ -1277,13 +990,10 @@
                             <h3 class="text-sm font-black text-white">🔥 全場混戰即時總排行榜</h3>
                             <span class="text-[11px] text-cyber-cyan font-bold">依總擊中數排名</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            ${ffaCardsHtml}
-                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">${ffaCardsHtml}</div>
                     </div>
                 `;
             } else {
-                // 按對戰組別渲染（對戰組 1: 黃 vs 藍、對戰組 2: 紅 vs 綠）
                 const pairs = {};
                 state.teams.forEach(t => {
                     const pKey = t.pairId || 'A';
@@ -1315,10 +1025,10 @@
                                         <span class="text-lg">${color.emoji}</span>
                                         <div class="min-w-0">
                                             <div class="text-sm font-black text-white truncate">${team.name}</div>
-                                            <div class="text-[10px] text-slate-400">${devNum} 部手機在線</div>
+                                            <div class="text-[10px] text-slate-400">${devNum} 部裝置在線</div>
                                         </div>
                                     </div>
-                                    ${isLeading ? '<span class="px-2 py-0.5 rounded-full bg-cyber-yellow text-slate-950 text-[10px] font-black shrink-0">👑 領先/勝出</span>' : ''}
+                                    ${isLeading ? '<span class="px-2 py-0.5 rounded-full bg-cyber-yellow text-slate-950 text-[10px] font-black shrink-0">👑 領先</span>' : ''}
                                 </div>
 
                                 <div class="flex items-baseline justify-between bg-slate-900 px-3 py-2 rounded-xl">
@@ -1326,7 +1036,7 @@
                                     <span class="font-cyber text-3xl font-black ${color.textClass}">${score}</span>
                                 </div>
 
-                                <button onclick="awardClueToTeam('${team.id}')"
+                                <button type="button" onclick="awardClueToTeam('${team.id}')"
                                     class="w-full py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1 ${
                                         isAwarded
                                         ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300'
@@ -1346,15 +1056,12 @@
                                     ${maxScore === 0 ? '尚未得分' : (isTie ? '⚖️ 目前平手' : '🔥 已有領先隊伍')}
                                 </span>
                             </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                ${teamsHtml}
-                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">${teamsHtml}</div>
                         </div>
                     `;
                 }).join('');
             }
 
-            // 渲染即時連線裝置明細
             if (state.allRoomDevices.length === 0) {
                 feedEl.innerHTML = '<div class="text-center py-4 text-slate-500">尚未有對戰機連入房間「' + state.roomCode + '」...</div>';
             } else {
@@ -1379,6 +1086,9 @@
             }
         }
 
+        // ==========================================
+        // 4. 設定存取與大廳UI
+        // ==========================================
         function loadSavedState() {
             try {
                 const saved = localStorage.getItem('qr_battle_paired_v1');
@@ -1410,7 +1120,6 @@
                 state.myTeamId = state.teams[0].id;
             }
 
-            // 同步 UI 欄位
             document.getElementById('input-room-code').value = state.roomCode;
             document.getElementById('select-match-mode').value = state.matchMode;
             document.getElementById('input-custom-time').value = state.duration;
@@ -1424,7 +1133,6 @@
         }
 
         function initDefaultTeams() {
-            // 預設建立兩組對決：A組（黃隊 vs 藍隊）、B組（紅隊 vs 綠隊）
             state.teams = COLOR_PALETTE.slice(0, 4).map(c => ({
                 id: c.id,
                 name: c.name,
@@ -1442,8 +1150,6 @@
             state.targetHits = parseInt(document.getElementById('input-target-hits').value) || 5;
             const clueInput = document.getElementById('input-secret-clue');
             if (clueInput) state.secretClue = clueInput.value.trim();
-            const pinInput = document.getElementById('input-referee-pin');
-            if (pinInput) state.refereePin = pinInput.value.trim();
 
             try {
                 localStorage.setItem('qr_battle_paired_v1', JSON.stringify({
@@ -1476,9 +1182,6 @@
             return getTeamById(team.opponentId);
         }
 
-        // ==========================================
-        // 3. 大廳分組隊伍選擇器與目標橫幅更新
-        // ==========================================
         function onMatchModeChange() {
             saveSettings();
             renderTeamSelector();
@@ -1506,7 +1209,6 @@
 
         function renderTeamSelector() {
             const container = document.getElementById('team-selector-grid');
-            // 按 pairId 分組渲染（A組: 黃vs藍, B組: 紅vs綠, C組: 紫vs橙）
             const pairs = {};
             state.teams.forEach(t => {
                 const pKey = t.pairId || 'A';
@@ -1549,9 +1251,7 @@
                             <span class="text-[11px] font-bold text-slate-400">${pairNames[pKey] || `對戰組 ${pKey}`}</span>
                             <span class="text-[10px] text-cyber-cyan font-bold">${state.matchMode === 'paired' ? '1v1 互掃' : '混戰'}</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            ${buttonsHtml}
-                        </div>
+                        <div class="grid grid-cols-2 gap-2">${buttonsHtml}</div>
                     </div>
                 `;
             }).join('');
@@ -1573,9 +1273,6 @@
             }
         }
 
-        // ==========================================
-        // 3.5 補全遺漏的參數設定與彈窗控制函式
-        // ==========================================
         function setDuration(sec, skipSave = false) {
             state.duration = parseInt(sec, 10) || 60;
             document.getElementById('input-custom-time').value = state.duration;
@@ -1614,7 +1311,7 @@
         }
 
         // ==========================================
-        // 4. 固定隊伍 QR Code 管理彈窗與 A4 列印
+        // 5. 固定隊伍 QR Code 管理彈窗與 A4 列印
         // ==========================================
         function openPrintModal() {
             renderPrintPreviewGrid();
@@ -1632,7 +1329,7 @@
             const grid = document.getElementById('print-preview-grid');
             grid.innerHTML = '';
 
-            state.teams.forEach((team, idx) => {
+            state.teams.forEach(team => {
                 const color = getColorMeta(team.colorId);
                 const oppTeam = getOpponentTeam(team.id);
                 const payload = `${QR_PREFIX}${team.id}`;
@@ -1649,23 +1346,19 @@
                         </span>
                     </div>
 
-                    <!-- 可自訂隊伍名稱 -->
                     <input type="text" value="${team.name}" maxlength="16"
                         onchange="renameTeam('${team.id}', this.value)"
-                        class="w-full text-center py-1.5 px-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-black text-base focus:outline-none focus:border-cyber-cyan"
-                        title="點擊修改隊伍名稱">
+                        class="w-full text-center py-1.5 px-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-black text-base focus:outline-none focus:border-cyber-cyan">
 
-                    <!-- 白底高對比 QR Code 容器 -->
                     <div class="bg-white p-3 rounded-2xl shadow-lg">
                         <div id="qr-preview-${team.id}" class="qr-box w-40 h-40 flex items-center justify-center"></div>
                     </div>
 
                     <div class="text-center">
                         <div class="font-cyber text-xs font-bold text-slate-300">${payload}</div>
-                        <div class="text-[10px] text-slate-500 mt-0.5">固定戰碼 • 同隊多人可印多份</div>
                     </div>
 
-                    <button onclick="downloadSingleQrPng('${team.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+                    <button type="button" onclick="downloadSingleQrPng('${team.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
                         ⬇️ 下載此隊 PNG 圖檔
                     </button>
                 `;
@@ -1681,7 +1374,6 @@
                 });
             });
 
-            // 控制新增組別按鈕狀態（最多 3 組 / 6 隊）
             const addBtn = document.getElementById('btn-add-team');
             const hasPairC = state.teams.length >= 6;
             addBtn.disabled = hasPairC;
@@ -1690,11 +1382,7 @@
         }
 
         function addNewPair() {
-            if (state.teams.length >= 6) {
-                showToast('⚠️ 最多支援 3 組對戰（共 6 支隊伍）');
-                return;
-            }
-            // 加入 C 組：紫隊 vs 橙隊
+            if (state.teams.length >= 6) return;
             COLOR_PALETTE.slice(4, 6).forEach(c => {
                 if (!state.teams.some(t => t.id === c.id)) {
                     state.teams.push({
@@ -1728,7 +1416,6 @@
             showToast('🔄 已恢復預設兩組（黃vs藍、紅vs綠）');
         }
 
-        // 下載帶有隊伍名稱與指定對手的完整 PNG 圖片
         function downloadSingleQrPng(teamId) {
             const team = getTeamById(teamId);
             const oppTeam = getOpponentTeam(teamId);
@@ -1746,27 +1433,20 @@
             ctx.lineWidth = 10;
             ctx.strokeRect(10, 10, 400, 500);
 
-            // 隊伍標題
             ctx.fillStyle = '#000000';
             ctx.font = 'bold 34px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(team.name, 210, 62);
 
-            // 指定對手副標題
             ctx.font = 'bold 18px sans-serif';
             ctx.fillStyle = '#334155';
             ctx.fillText(`對戰組 ${team.pairId} • 目標對手：${oppTeam ? oppTeam.name : '全場敵隊'}`, 210, 94);
 
-            // 繪製 QR Code
             ctx.drawImage(sourceCanvas, 60, 115, 300, 300);
 
-            // 底部識別碼
             ctx.fillStyle = '#000000';
             ctx.font = 'bold 20px monospace';
             ctx.fillText(`${QR_PREFIX}${team.id}`, 210, 455);
-            ctx.font = '15px sans-serif';
-            ctx.fillStyle = '#475569';
-            ctx.fillText('QR BATTLE ARENA 專用戰碼', 210, 485);
 
             const link = document.createElement('a');
             link.download = `QR_Battle_${team.id}.png`;
@@ -1775,7 +1455,6 @@
             showToast(`⬇️ 已下載【${team.name}】QR 圖片`);
         }
 
-        // 準備並觸發 A4 乾淨列印
         function triggerPrintSheet() {
             const printArea = document.getElementById('print-sheet-area');
             printArea.innerHTML = '';
@@ -1799,9 +1478,6 @@
                     <div style="font-family:monospace; font-size:14px; font-weight:bold;">
                         ${payload}
                     </div>
-                    <div style="font-size:11px; margin-top:4px; color:#333;">
-                        請貼於胸前或背後明顯處 • 僅限對手掃描計分
-                    </div>
                 `;
                 printArea.appendChild(card);
 
@@ -1815,13 +1491,11 @@
                 });
             });
 
-            setTimeout(() => {
-                window.print();
-            }, 150);
+            setTimeout(() => { window.print(); }, 150);
         }
 
         // ==========================================
-        // 5. Web Audio API 合成音效（得分 vs 誤掃自己友）
+        // 6. 音效系統
         // ==========================================
         let audioCtx = null;
 
@@ -1859,13 +1533,11 @@
         }
 
         function playHitSound() {
-            // 擊中敵隊：清脆高音雙連音
             playBeep(920, 0.09, 'triangle', 0.35);
             setTimeout(() => playBeep(1380, 0.16, 'sine', 0.35), 70);
         }
 
         function playFriendlyFireBuzzer() {
-            // 掃到自己友：低沉警告雙蜂鳴
             playBeep(190, 0.16, 'sawtooth', 0.35);
             setTimeout(() => playBeep(145, 0.22, 'sawtooth', 0.35), 140);
         }
@@ -1883,7 +1555,7 @@
         }
 
         // ==========================================
-        // 6. 戰場啟動、倒數與 html5-qrcode 掃描引擎
+        // 7. 戰場啟動與 iPhone / iPad 相機掃描引擎
         // ==========================================
         function switchView(viewId) {
             ['view-role-select', 'view-setup', 'view-admin', 'view-battle', 'view-result'].forEach(id => {
@@ -1916,7 +1588,6 @@
             const myColor = getColorMeta(myTeam.colorId);
             const oppTeam = getOpponentTeam(myTeam.id);
 
-            // 初始化本局數據
             state.isPlaying = true;
             state.timeRemaining = state.duration;
             state.score = 0;
@@ -1925,14 +1596,12 @@
             state.teamCooldowns = {};
             state.globalCooldownUntil = 0;
 
-            // 設定戰場 HUD 己方隊伍顏色
             const banner = document.getElementById('hud-my-team-banner');
             banner.className = `px-3 py-2 rounded-2xl border-2 flex flex-col justify-center shadow-lg ${myColor.bgClass} ${myColor.borderClass}`;
             document.getElementById('hud-team-dot').className = `w-3 h-3 rounded-full animate-pulse ${myColor.dotClass}`;
             document.getElementById('hud-team-name').textContent = myTeam.name;
             document.getElementById('hud-team-name').className = `text-sm font-black tracking-wide truncate ${myColor.textClass}`;
 
-            // 設定戰場 HUD 獵殺目標顏色
             const targetBanner = document.getElementById('hud-target-banner');
             const targetDot = document.getElementById('hud-target-dot');
             const targetName = document.getElementById('hud-target-name');
@@ -1949,7 +1618,6 @@
                 targetName.className = 'text-sm font-black tracking-wide truncate text-cyber-pink';
             }
 
-            // 重置倒數與分數顯示
             const timerEl = document.getElementById('battle-timer');
             timerEl.textContent = state.timeRemaining.toFixed(1);
             timerEl.classList.remove('text-red-400', 'animate-pulse-fast');
@@ -1982,23 +1650,25 @@
             try {
                 stopNativeQrScanner();
 
-                // 檢查是否為安全環境 (HTTPS)
                 if (!window.isSecureContext) {
-                    throw new Error('目前非 HTTPS 安全連線（如用 file:// 打開），手機系統會封鎖鏡頭！');
+                    throw new Error('目前非 HTTPS 安全連線（如用 file:// 打開），手機/iPad 系統會封鎖鏡頭！');
                 }
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                     throw new Error('此瀏覽器不支援相機（請改用系統 Safari 或 Chrome 打開網址，勿用 WhatsApp 內建預覽）！');
                 }
 
-                // 使用最兼容 iOS Safari 的簡潔約束條件，避免 OverconstrainedError
+                // 針對 iPadOS 與 iOS 優化的相機約束
                 let stream = null;
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: state.facingMode },
+                        video: {
+                            facingMode: { ideal: state.facingMode },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        },
                         audio: false
                     });
                 } catch (firstErr) {
-                    // 若指定前後鏡失敗，直接請求任何可用鏡頭
                     stream = await navigator.mediaDevices.getUserMedia({
                         video: true,
                         audio: false
@@ -2008,23 +1678,23 @@
                 state.videoStream = stream;
                 video.muted = true;
                 video.playsInline = true;
-                video.setAttribute('playsinline', '');
-                video.setAttribute('webkit-playsinline', '');
+                video.setAttribute('playsinline', 'true');
+                video.setAttribute('webkit-playsinline', 'true');
                 video.srcObject = stream;
 
-                // 等待 video metadata 載入後再 play，確保 iOS Safari 畫面不黑屏
                 await new Promise((resolve) => {
                     video.onloadedmetadata = () => resolve();
                     setTimeout(resolve, 600);
                 });
                 await video.play();
 
-                // 持續逐幀掃描 QR Code
                 const tickScan = () => {
                     if (!state.isPlaying || !state.videoStream) return;
                     if (video.readyState >= 2 && video.videoWidth > 0) {
-                        canvas.width = video.videoWidth;
-                        canvas.height = video.videoHeight;
+                        // 縮小畫布尺寸以提升舊款 iPad / 手機解碼速度與流暢度
+                        const scale = Math.min(1, 640 / video.videoWidth);
+                        canvas.width = Math.floor(video.videoWidth * scale);
+                        canvas.height = Math.floor(video.videoHeight * scale);
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                         if (typeof jsQR === 'function') {
@@ -2044,7 +1714,7 @@
                 fallbackUI.classList.remove('hidden');
                 const detailMsg = err.message || err.name || '權限未開啟';
                 document.getElementById('camera-error-msg').textContent = 
-                    `原因：${detailMsg}（若在 WhatsApp 點開連結，請按右下角/右上角「在 Safari / Chrome 中開啟」）`;
+                    `原因：${detailMsg}`;
             }
         }
 
@@ -2068,7 +1738,6 @@
             let lastTick = performance.now();
             let lastSecInt = Math.ceil(state.timeRemaining);
 
-            // 主計時迴圈
             state.timerInterval = setInterval(() => {
                 if (!state.isPlaying) return;
                 const now = performance.now();
@@ -2096,12 +1765,10 @@
                 }
             }, 50);
 
-            // 冷卻狀態 UI 更新迴圈
             state.cooldownUiInterval = setInterval(() => {
                 if (!state.isPlaying) return;
                 const now = Date.now();
 
-                // 更新全域冷卻遮罩
                 const globalOverlay = document.getElementById('global-cooldown-overlay');
                 if (state.cooldownMode === 'global' && now < state.globalCooldownUntil) {
                     const left = ((state.globalCooldownUntil - now) / 1000).toFixed(1);
@@ -2111,7 +1778,6 @@
                     globalOverlay.classList.add('hidden');
                 }
 
-                // 更新各敵隊獨立冷卻小標籤
                 const bar = document.getElementById('per-team-cooldown-bar');
                 if (state.cooldownMode === 'per_team') {
                     const activeCds = [];
@@ -2130,7 +1796,7 @@
         }
 
         // ==========================================
-        // 7. 核心掃描判定：分組指定對手驗證 + 防誤掃自己友
+        // 8. 核心掃描判定
         // ==========================================
         let lastWarnTimestamp = 0;
 
@@ -2144,12 +1810,10 @@
             const now = Date.now();
             const text = rawText.trim();
 
-            // 1. 檢查全域冷卻
             if (state.cooldownMode === 'global' && now < state.globalCooldownUntil) {
                 return;
             }
 
-            // 2. 嚴格模式：必須符合 QRBATTLE:TEAM_XXX 格式
             if (state.strictMode === 'strict') {
                 if (!text.startsWith(QR_PREFIX)) {
                     if (now - lastWarnTimestamp > 1500) {
@@ -2171,7 +1835,6 @@
                     return;
                 }
 
-                // 3. 防誤掃自己友檢查！
                 if (scannedTeamId === state.myTeamId) {
                     if (now - lastWarnTimestamp > 1400) {
                         lastWarnTimestamp = now;
@@ -2184,7 +1847,6 @@
                     return;
                 }
 
-                // 4. 分組配對模式檢查（例如黃隊只能掃藍隊，掃紅/綠不計分）
                 if (state.matchMode === 'paired' && myTeam && myTeam.opponentId) {
                     if (scannedTeamId !== myTeam.opponentId) {
                         if (now - lastWarnTimestamp > 1400) {
@@ -2201,7 +1863,6 @@
                     }
                 }
 
-                // 5. 檢查特定敵隊冷卻 (per_team)
                 if (state.cooldownMode === 'per_team') {
                     const cdUntil = state.teamCooldowns[scannedTeamId] || 0;
                     if (now < cdUntil) {
@@ -2214,11 +1875,9 @@
                     }
                 }
 
-                // 6. 有效擊中指定對手！計分並啟動冷卻
                 registerEnemyHit(scannedTeamId, scannedTeam.name);
 
             } else {
-                // 通用模式
                 if (text === `${QR_PREFIX}${state.myTeamId}`) {
                     if (now - lastWarnTimestamp > 1400) {
                         lastWarnTimestamp = now;
@@ -2242,7 +1901,6 @@
             state.score += 1;
             state.hitCountsByTeam[targetKey] = (state.hitCountsByTeam[targetKey] || 0) + 1;
 
-            // 設定冷卻時間
             const cdMs = state.cooldownSec * 1000;
             if (state.cooldownMode === 'global') {
                 state.globalCooldownUntil = now + cdMs;
@@ -2250,14 +1908,12 @@
                 state.teamCooldowns[targetKey] = now + cdMs;
             }
 
-            // 更新畫面與音效震動
             document.getElementById('battle-score').textContent = state.score;
             document.getElementById('last-scanned-label').textContent = `🎯 擊中【${targetDisplayName}】(+1 分)`;
             playHitSound();
             triggerVibration([90, 40, 90]);
             showViewportFeedback(`+1 擊中 ${targetDisplayName}！`, 'hit');
 
-            // 即時回報最新得分給管理機
             syncPlayerPresenceToCloud('playing');
         }
 
@@ -2278,9 +1934,9 @@
         }
 
         // ==========================================
-        // 8. 結算戰績卡與提示解鎖（含管理機遠端頒獎驗證）
+        // 9. 結算戰績卡與提示解鎖
         // ==========================================
-        async function finishBattle() {
+        function finishBattle() {
             state.isPlaying = false;
             clearInterval(state.timerInterval);
             clearInterval(state.cooldownUiInterval);
@@ -2310,7 +1966,6 @@
             document.getElementById('res-target-hits').textContent = state.targetHits;
             document.getElementById('res-ignored-scans').textContent = `${state.ignoredScans} 次`;
 
-            // 渲染擊中對手戰果明細
             const breakdownEl = document.getElementById('res-team-breakdown');
             const entries = Object.entries(state.hitCountsByTeam);
             const oppTeam = getOpponentTeam(myTeam.id);
@@ -2335,7 +1990,6 @@
                 }).join('');
             }
 
-            // 判斷是否已由管理機判定勝出並頒發提示，或達到本地門檻
             const pinBox = document.getElementById('input-unlock-pin');
             if (pinBox) pinBox.value = '';
 
@@ -2396,9 +2050,6 @@
             switchView('view-setup');
         }
 
-        // ==========================================
-        // 9. Toast 輔助提示
-        // ==========================================
         let toastTimer = null;
         function showToast(msg) {
             const box = document.getElementById('toast-box');
