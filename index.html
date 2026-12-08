@@ -4,15 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QR Battle Arena | 多隊伍實體 QR Code 對戰系統</title>
-    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 QRCode.js 用於生成固定隊伍 QR Code 與列印/下載 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- 引入 jsQR 輕量高速純 JS 解碼器（兼容 iPhone/iPad Safari 原生鏡頭） -->
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <!-- 引入 PeerJS 讓多部手機免伺服器即時連線同步 -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <!-- 引入 Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
 
     <script>
@@ -80,6 +75,15 @@
             animation: hitPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
+        @keyframes countScale {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-count-pop {
+            animation: countScale 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
         @keyframes flashGreen {
             0% { background-color: rgba(16, 185, 129, 0.45); }
             100% { background-color: transparent; }
@@ -91,7 +95,6 @@
         .flash-hit { animation: flashGreen 0.35s ease-out; }
         .flash-warn { animation: flashRed 0.4s ease-out; }
 
-        /* 原生鏡頭影像強制滿版顯示，適配 iPhone/iPad Safari */
         #native-video {
             width: 100%;
             height: 100%;
@@ -151,16 +154,16 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="font-cyber font-black text-base tracking-wider text-white leading-none">QR BATTLE <span class="text-xs text-cyber-yellow">v3.5</span></h1>
-                    <p class="text-[11px] text-cyber-cyan font-bold tracking-wider mt-0.5">iOS/iPad/Android 修復版</p>
+                    <h1 class="font-cyber font-black text-base tracking-wider text-white leading-none">QR BATTLE <span class="text-xs text-cyber-yellow">v3.6</span></h1>
+                    <p class="text-[11px] text-cyber-cyan font-bold tracking-wider mt-0.5">分組遙控開戰 • 3,2,1 同步版</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="backToRoleSelect()" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold active:scale-95 transition">
+                <button type="button" onclick="backToRoleSelect()" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold active:scale-95 transition">
                     🏠 主選單
                 </button>
-                <button onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-cyber-cyan hover:bg-slate-800 active:scale-95 transition" title="開關音效">
+                <button type="button" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-cyber-cyan hover:bg-slate-800 active:scale-95 transition" title="開關音效">
                     <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
                     </svg>
@@ -168,7 +171,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
                     </svg>
                 </button>
-                <button onclick="openPrintModal()" class="px-3 py-2 rounded-xl bg-cyber-yellow/15 border border-cyber-yellow/60 text-cyber-yellow text-xs font-black flex items-center gap-1.5 hover:bg-cyber-yellow/25 active:scale-95 transition">
+                <button type="button" onclick="openPrintModal()" class="px-3 py-2 rounded-xl bg-cyber-yellow/15 border border-cyber-yellow/60 text-cyber-yellow text-xs font-black flex items-center gap-1.5 hover:bg-cyber-yellow/25 active:scale-95 transition">
                     <span>🖨️</span> 隊伍碼
                 </button>
             </div>
@@ -189,7 +192,6 @@
         <!-- 畫面 0：選擇裝置角色（對戰用機 vs 管理機）   -->
         <!-- ========================================== -->
         <section id="view-role-select" class="space-y-4 my-auto py-2">
-            <!-- 連線房間號碼設定 -->
             <div class="bg-slate-900/95 rounded-3xl p-5 border border-cyber-cyan/40 shadow-xl space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
@@ -200,7 +202,7 @@
                         🟢 系統就緒
                     </span>
                 </div>
-                <p class="text-xs text-slate-400">所有「對戰用機」與「管理機」請輸入相同的 4 位數房間碼，即可即時同步分數與勝負！</p>
+                <p class="text-xs text-slate-400">所有「對戰用機」與「管理機」輸入相同房間碼，即可由管理員遙控分組 3, 2, 1 同步開戰！</p>
                 <div class="flex gap-2">
                     <input type="text" id="input-room-code" value="8888" maxlength="8" oninput="this.value = this.value.toUpperCase()"
                         class="flex-1 text-center py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-cyber-cyan text-cyber-cyan font-cyber font-black text-2xl tracking-widest focus:outline-none">
@@ -210,41 +212,27 @@
                 </div>
             </div>
 
-            <!-- 獨立網頁提示框 -->
-            <div class="bg-gradient-to-r from-indigo-950/90 to-slate-900/95 rounded-3xl p-4 border border-indigo-500/50 shadow-lg space-y-2">
-                <div class="text-xs font-black text-indigo-300 flex items-center gap-1">
-                    <span>📷</span> iPhone / iPad 開鏡頭注意事項
-                </div>
-                <p class="text-[11px] text-slate-300 leading-relaxed">
-                    1. 網頁必須部署在 <strong class="text-cyan-300">HTTPS 網址</strong>（如 Tiiny.host / GitHub Pages）。<br>
-                    2. 收到連結後，請務必使用手機原生的 <strong class="text-white">Safari 或 Chrome</strong> 開啟（切勿直接在 WhatsApp / 微信內建視窗打開）。
-                </p>
-            </div>
-
-            <!-- 選擇本機角色 -->
             <div class="bg-slate-900/95 rounded-3xl p-5 border border-slate-800 shadow-xl space-y-3">
                 <span class="text-[11px] uppercase tracking-widest text-cyber-pink font-bold">STEP 2 • 選擇這部裝置的角色</span>
                 <div class="grid grid-cols-1 gap-3">
-                    <!-- 角色 A：玩家對戰用機 -->
                     <button type="button" onclick="enterPlayerMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-cyan/15 hover:to-slate-900 border-2 border-cyber-cyan/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl">📱</span>
                                 <span class="text-lg font-black text-white group-hover:text-cyber-cyan transition">這是【對戰用機】</span>
                             </div>
-                            <p class="text-xs text-slate-400">發給各組玩家使用：選擇所屬顏色（黃/藍/紅/綠），開鏡頭追逐掃描對手 QR Code！</p>
+                            <p class="text-xs text-slate-400">發給各組玩家：選好顏色並開啟鏡頭待機，等管理員按該組開戰即同步 3, 2, 1 開始！</p>
                         </div>
                         <span class="text-cyber-cyan font-black text-xl pl-2">→</span>
                     </button>
 
-                    <!-- 角色 B：裁判／管理機 -->
                     <button type="button" onclick="enterAdminMode()" class="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-yellow/15 hover:to-slate-900 border-2 border-cyber-yellow/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl">👑</span>
                                 <span class="text-lg font-black text-white group-hover:text-cyber-yellow transition">這是【管理機 / 裁判台】</span>
                             </div>
-                            <p class="text-xs text-slate-400">監控全場即時分數、自動判定哪一隊勝出，並可一鍵發送「秘密提示」給勝出隊伍！</p>
+                            <p class="text-xs text-slate-400">分別按下各組「啟動 (3,2,1)」開賽、監控即時分數，並一鍵頒發秘密提示！</p>
                         </div>
                         <span class="text-cyber-yellow font-black text-xl pl-2">→</span>
                     </button>
@@ -351,13 +339,15 @@
                 </div>
             </div>
 
-            <!-- 開始對戰按鈕 -->
-            <button type="button" onclick="startBattle()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyber-cyan via-teal-400 to-emerald-400 text-slate-950 font-black text-lg tracking-wider shadow-lg shadow-cyber-cyan/30 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-                啟動鏡頭 • 進入戰場掃描
-            </button>
+            <!-- 進入戰場待機室（開啟鏡頭，等待管理員按開始） -->
+            <div class="space-y-2">
+                <button type="button" onclick="enterBattleStandby()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyber-cyan via-teal-400 to-emerald-400 text-slate-950 font-black text-lg tracking-wider shadow-lg shadow-cyber-cyan/30 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    開啟鏡頭 • 進入戰場等待開賽
+                </button>
+            </div>
         </section>
 
         <!-- ========================================== -->
@@ -371,12 +361,27 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="resetRoomScores()" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-700/60 text-red-300 text-[11px] font-bold transition">
-                        🗑️ 清空分數開新局
+                        🗑️ 清空分數重置
                     </button>
                     <button type="button" onclick="backToRoleSelect()" class="text-xs text-slate-400 hover:text-white underline">退出</button>
                 </div>
             </div>
 
+            <!-- 全場統一開戰按鈕 -->
+            <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 rounded-3xl p-4 border border-emerald-500/40 shadow-xl flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-black text-emerald-300">⚡ 全場同步開賽指令</div>
+                    <div class="text-[11px] text-slate-400">讓所有對戰組同時進行 3, 2, 1 倒數開戰</div>
+                </div>
+                <button type="button" onclick="startAllPairsWithCountdown()" class="px-4 py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition shrink-0">
+                    🔥 全場一齊開始 (3,2,1)
+                </button>
+            </div>
+
+            <!-- 即時對戰組別戰況與獨立開賽控制台 -->
+            <div id="admin-pairs-container" class="space-y-3"></div>
+
+            <!-- 秘密提示設定 -->
             <div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-2.5">
                 <div class="flex items-center justify-between">
                     <label class="text-xs text-cyber-yellow font-black">🔐 勝利秘密提示內容（管理機設定）</label>
@@ -393,15 +398,14 @@
                 </div>
             </div>
 
-            <div id="admin-pairs-container" class="space-y-3"></div>
-
+            <!-- 全場所有連線裝置與即時動態日誌 -->
             <div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-black text-slate-300 uppercase tracking-wider">📡 全場即時得分動態與連線裝置</h3>
                     <span id="admin-device-count" class="text-[11px] text-cyber-cyan font-bold">0 部裝置在線</span>
                 </div>
                 <div id="admin-live-feed" class="max-h-40 overflow-y-auto space-y-1.5 pr-1 text-xs">
-                    <div class="text-center py-4 text-slate-500">等待對戰機加入並開始掃描...</div>
+                    <div class="text-center py-4 text-slate-500">等待對戰機加入...</div>
                 </div>
             </div>
         </section>
@@ -449,14 +453,36 @@
                 <video id="native-video" playsinline webkit-playsinline autoplay muted class="w-full h-full object-cover"></video>
                 <canvas id="qr-canvas" class="hidden"></canvas>
 
-                <div class="absolute top-3 right-3 z-20 flex gap-1.5">
+                <div class="absolute top-3 right-3 z-30 flex gap-1.5">
                     <button type="button" onclick="switchCameraFacing()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-[11px] font-bold backdrop-blur-md active:scale-95">
                         🔄 切換前後鏡
                     </button>
                 </div>
 
+                <!-- 狀態遮罩 A：等待管理員按開始 -->
+                <div id="waiting-admin-overlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-[3px] flex flex-col items-center justify-center p-6 text-center z-20">
+                    <div class="w-14 h-14 rounded-full bg-cyber-cyan/20 border-2 border-cyber-cyan flex items-center justify-center text-2xl animate-pulse mb-3">
+                        ⏳
+                    </div>
+                    <h3 class="text-lg font-black text-white mb-1">鏡頭已就緒 • 準備開戰！</h3>
+                    <p id="waiting-group-label" class="text-xs text-cyber-cyan font-bold mb-4">
+                        正在等待管理員按下【對戰組 1】開始按鈕...
+                    </p>
+                    <button type="button" onclick="triggerLocalCountdownAndStart()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-bold transition">
+                        ⚡ 單機測試：直接本地 3, 2, 1 開始
+                    </button>
+                </div>
+
+                <!-- 狀態遮罩 B：3, 2, 1 同步倒數大字 -->
+                <div id="countdown-321-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-25">
+                    <span class="text-xs font-black tracking-widest text-cyber-yellow uppercase mb-2">GET READY! 準備衝刺</span>
+                    <div id="countdown-321-number" class="font-cyber text-8xl font-black text-cyber-cyan drop-shadow-[0_0_25px_rgba(0,245,212,0.8)]">
+                        3
+                    </div>
+                </div>
+
                 <!-- 相機失敗備用提示 -->
-                <div id="camera-fallback-ui" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-5 text-center z-20">
+                <div id="camera-fallback-ui" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-5 text-center z-30">
                     <div class="text-3xl mb-1.5">📷</div>
                     <h3 class="text-base font-bold text-white mb-1">無法開啟手機/iPad 鏡頭</h3>
                     <p id="camera-error-msg" class="text-xs text-amber-300 mb-3 leading-relaxed">請確認使用 HTTPS 網址並用 Safari/Chrome 開啟，或允許相機權限！</p>
@@ -486,13 +512,13 @@
                 <div class="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 z-10 space-y-1">
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-300 font-bold truncate max-w-[72%]" id="last-scanned-label">瞄準敵隊身上的印刷 QR Code...</span>
-                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">SCANNING</span>
+                        <span id="scan-status-pill" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">STANDBY</span>
                     </div>
                     <div id="per-team-cooldown-bar" class="flex flex-wrap gap-1.5 empty:hidden pt-0.5"></div>
                 </div>
             </div>
 
-            <!-- 底部模擬測試與提前結算列 -->
+            <!-- 底部模擬測試與返回列 -->
             <div class="space-y-2">
                 <div class="flex gap-2">
                     <select id="sim-target-select" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 font-bold focus:outline-none"></select>
@@ -502,7 +528,7 @@
                 </div>
 
                 <button type="button" onclick="finishBattle()" class="w-full py-2.5 rounded-xl bg-slate-900/80 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-800 text-xs font-bold transition">
-                    結束對戰並顯示裁判結算卡
+                    結束本局並顯示裁判結算卡
                 </button>
             </div>
         </section>
@@ -583,8 +609,8 @@
                 <button type="button" onclick="backToSetup()" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
                     ⚙️ 返回大廳 / 換隊
                 </button>
-                <button type="button" onclick="startBattle()" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">
-                    🔥 再戰一局
+                <button type="button" onclick="enterBattleStandby()" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">
+                    ⏳ 進入下一局待機室
                 </button>
             </div>
         </section>
@@ -660,6 +686,8 @@
             refereePin: '1234',
             soundEnabled: true,
 
+            isStandby: false,
+            isCountdown: false,
             isPlaying: false,
             timeRemaining: 60,
             score: 0,
@@ -675,16 +703,23 @@
             roomMeta: {
                 secretClue: '機密提示：下一關密碼是【7391】，請前往二樓會議室尋找關主！',
                 winners: {},
-                resetVersion: 1
+                resetVersion: 1,
+                pairStatus: {
+                    'A': { state: 'idle', startToken: 0, duration: 60 },
+                    'B': { state: 'idle', startToken: 0, duration: 60 },
+                    'C': { state: 'idle', startToken: 0, duration: 60 }
+                }
             },
             lastResetVersion: 1,
+            lastHandledStartToken: 0,
             allRoomDevices: [],
 
             videoStream: null,
             facingMode: 'environment',
             scanAnimFrame: null,
             timerInterval: null,
-            cooldownUiInterval: null
+            cooldownUiInterval: null,
+            countdown321Timer: null
         };
 
         const SAMPLE_CLUES = [
@@ -695,7 +730,7 @@
         ];
 
         // ==========================================
-        // 2. 初始化與角色切換（修復原本遺漏的函式）
+        // 2. 初始化與角色切換
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             switchView('view-role-select');
@@ -747,8 +782,11 @@
 
         function backToRoleSelect() {
             state.isPlaying = false;
+            state.isStandby = false;
+            state.isCountdown = false;
             clearInterval(state.timerInterval);
             clearInterval(state.cooldownUiInterval);
+            clearInterval(state.countdown321Timer);
             stopNativeQrScanner();
             if (state.peer) {
                 try { state.peer.destroy(); } catch (e) {}
@@ -759,14 +797,14 @@
         }
 
         // ==========================================
-        // 2.5 PeerJS 跨裝置即時連線同步
+        // 2.5 PeerJS 跨裝置即時連線同步（含分組開戰指令）
         // ==========================================
         function initP2PRoomSync() {
             if (typeof Peer === 'undefined') return;
             if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
 
             const badge = document.getElementById('cloud-status-badge');
-            const hostPeerId = `qrbattle-v35-room-${state.roomCode}-admin`;
+            const hostPeerId = `qrbattle-v36-room-${state.roomCode}-admin`;
 
             try {
                 if (state.role === 'admin') {
@@ -774,7 +812,7 @@
                     state.peer = peer;
                     peer.on('open', () => {
                         if (badge) badge.textContent = `🟢 管理機房間 ${state.roomCode} 已連線`;
-                        showToast(`👑 管理機房間 ${state.roomCode} 已開啟，等待對戰機加入`);
+                        showToast(`👑 管理機房間 ${state.roomCode} 已開啟`);
                     });
                     peer.on('error', (err) => {
                         console.warn('P2P Admin warning:', err);
@@ -805,24 +843,12 @@
                         const conn = peer.connect(hostPeerId, { reliable: true });
                         state.hostConn = conn;
                         conn.on('open', () => {
-                            syncPlayerPresenceToCloud('standby');
+                            syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : (state.isStandby ? 'ready' : 'lobby'));
                             showToast(`✅ 已成功連入房間 ${state.roomCode} 管理機！`);
                         });
                         conn.on('data', (msg) => {
                             if (msg && msg.type === 'ROOM_META' && msg.payload) {
-                                const data = msg.payload;
-                                state.roomMeta = data;
-                                state.secretClue = data.secretClue || state.secretClue;
-                                if (data.resetVersion > state.lastResetVersion) {
-                                    state.lastResetVersion = data.resetVersion;
-                                    state.score = 0;
-                                    state.ignoredScans = 0;
-                                    state.hitCountsByTeam = {};
-                                    document.getElementById('battle-score').textContent = '0';
-                                    syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : 'standby');
-                                    showToast('🔄 管理機已重置全場分數，準備開始新局！');
-                                }
-                                checkIfMyTeamWonFromAdmin();
+                                handleIncomingRoomMetaFromAdmin(msg.payload);
                             }
                         });
                     });
@@ -833,6 +859,49 @@
             } catch (e) {
                 console.warn('P2P init fallback:', e);
             }
+        }
+
+        function handleIncomingRoomMetaFromAdmin(data) {
+            state.roomMeta = data;
+            state.secretClue = data.secretClue || state.secretClue;
+
+            // 1. 檢查重置分數指令
+            if (data.resetVersion > state.lastResetVersion) {
+                state.lastResetVersion = data.resetVersion;
+                state.score = 0;
+                state.ignoredScans = 0;
+                state.hitCountsByTeam = {};
+                document.getElementById('battle-score').textContent = '0';
+                syncPlayerPresenceToCloud(state.isPlaying ? 'playing' : (state.isStandby ? 'ready' : 'lobby'));
+                showToast('🔄 管理機已重置全場分數！');
+            }
+
+            // 2. 檢查本隊所屬組別是否收到管理員的開賽 / 結束指令
+            const myTeam = getTeamById(state.myTeamId);
+            const myPairId = myTeam ? (myTeam.pairId || 'A') : 'A';
+            const pairInfo = data.pairStatus && data.pairStatus[myPairId];
+
+            if (pairInfo) {
+                if (pairInfo.state === 'running' && pairInfo.startToken > state.lastHandledStartToken) {
+                    state.lastHandledStartToken = pairInfo.startToken;
+                    if (pairInfo.duration) {
+                        state.duration = pairInfo.duration;
+                    }
+                    // 若玩家在大廳或結算畫面，自動幫他切換到戰場並啟動鏡頭開始 3,2,1 倒數！
+                    const battleView = document.getElementById('view-battle');
+                    if (battleView.classList.contains('hidden')) {
+                        enterBattleStandby(true);
+                    } else {
+                        triggerLocalCountdownAndStart();
+                    }
+                } else if (pairInfo.state === 'stopped' && (state.isPlaying || state.isCountdown)) {
+                    showToast('⏹️ 管理員已結束本組對戰！');
+                    finishBattle();
+                }
+            }
+
+            // 3. 檢查頒發秘密提示
+            checkIfMyTeamWonFromAdmin();
         }
 
         function broadcastP2PRoomMeta() {
@@ -851,6 +920,7 @@
                 deviceId: DEVICE_ID,
                 teamId: state.myTeamId,
                 teamName: myTeam ? myTeam.name : state.myTeamId,
+                pairId: myTeam ? (myTeam.pairId || 'A') : 'A',
                 score: state.score,
                 ignoredScans: state.ignoredScans,
                 status: statusStr,
@@ -875,7 +945,7 @@
                         triggerVibration([150, 60, 200]);
                         showToast('🏆 管理機已判定本隊勝出並頒發提示！');
                     }
-                } else if (!state.isPlaying) {
+                } else if (!state.isPlaying && !state.isCountdown) {
                     renderResultCard();
                     unlockSecretClue();
                     switchView('view-result');
@@ -886,8 +956,51 @@
         }
 
         // ==========================================
-        // 3. 管理機專屬邏輯
+        // 3. 管理機專屬邏輯：分組開賽控制、即時排行、頒發提示
         // ==========================================
+        function startPairWithCountdown(pairId) {
+            if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
+            const newToken = Date.now();
+            state.roomMeta.pairStatus[pairId] = {
+                state: 'running',
+                startToken: newToken,
+                duration: state.duration
+            };
+            broadcastP2PRoomMeta();
+            renderAdminDashboard();
+            playBeep(880, 0.15, 'triangle');
+            showToast(`🚀 已向【對戰組 ${pairId}】發送 3, 2, 1 開戰指令！`);
+        }
+
+        function stopPairBattle(pairId) {
+            if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
+            state.roomMeta.pairStatus[pairId] = {
+                state: 'stopped',
+                startToken: (state.roomMeta.pairStatus[pairId]?.startToken || 0)
+            };
+            broadcastP2PRoomMeta();
+            renderAdminDashboard();
+            playBeep(320, 0.2, 'sawtooth');
+            showToast(`⏹️ 已強制結束【對戰組 ${pairId}】！`);
+        }
+
+        function startAllPairsWithCountdown() {
+            const pairKeys = [...new Set(state.teams.map(t => t.pairId || 'A'))];
+            const newToken = Date.now();
+            if (!state.roomMeta.pairStatus) state.roomMeta.pairStatus = {};
+            pairKeys.forEach(pKey => {
+                state.roomMeta.pairStatus[pKey] = {
+                    state: 'running',
+                    startToken: newToken,
+                    duration: state.duration
+                };
+            });
+            broadcastP2PRoomMeta();
+            renderAdminDashboard();
+            playVictorySound();
+            showToast('🔥 已向全場所有組別發送 3, 2, 1 同步開戰指令！');
+        }
+
         function saveAdminClueToCloud() {
             const text = document.getElementById('input-secret-clue').value.trim();
             state.secretClue = text;
@@ -913,16 +1026,19 @@
             const nextVer = (state.roomMeta.resetVersion || 1) + 1;
             state.roomMeta.winners = {};
             state.roomMeta.resetVersion = nextVer;
+            Object.keys(state.roomMeta.pairStatus || {}).forEach(k => {
+                state.roomMeta.pairStatus[k].state = 'idle';
+            });
             Object.values(state.p2pDevicesMap).forEach(d => {
                 d.score = 0;
                 d.ignoredScans = 0;
-                d.status = 'standby';
+                d.status = 'lobby';
             });
             state.allRoomDevices = Object.values(state.p2pDevicesMap);
             broadcastP2PRoomMeta();
             renderAdminDashboard();
             playBeep(520, 0.12, 'sine');
-            showToast('🔄 已清空全場分數並重置頒獎狀態！');
+            showToast('🔄 已清空全場分數並重置開賽狀態！');
         }
 
         function renderAdminDashboard() {
@@ -932,15 +1048,20 @@
 
             const teamTotals = {};
             const teamDevicesCount = {};
+            const teamReadyCount = {};
             state.teams.forEach(t => {
                 teamTotals[t.id] = 0;
                 teamDevicesCount[t.id] = 0;
+                teamReadyCount[t.id] = 0;
             });
 
             state.allRoomDevices.forEach(dev => {
                 if (teamTotals[dev.teamId] !== undefined) {
                     teamTotals[dev.teamId] += (dev.score || 0);
                     teamDevicesCount[dev.teamId] += 1;
+                    if (dev.status === 'ready') {
+                        teamReadyCount[dev.teamId] += 1;
+                    }
                 }
             });
 
@@ -1010,11 +1131,13 @@
                 container.innerHTML = Object.entries(pairs).map(([pKey, pairTeams]) => {
                     const maxScore = Math.max(...pairTeams.map(t => teamTotals[t.id] || 0));
                     const isTie = maxScore > 0 && pairTeams.filter(t => (teamTotals[t.id] || 0) === maxScore).length > 1;
+                    const pState = (state.roomMeta.pairStatus && state.roomMeta.pairStatus[pKey]?.state) || 'idle';
 
                     const teamsHtml = pairTeams.map(team => {
                         const color = getColorMeta(team.colorId);
                         const score = teamTotals[team.id] || 0;
                         const devNum = teamDevicesCount[team.id] || 0;
+                        const readyNum = teamReadyCount[team.id] || 0;
                         const isLeading = maxScore > 0 && score === maxScore && !isTie;
                         const isAwarded = state.roomMeta.winners && state.roomMeta.winners[team.id];
 
@@ -1025,7 +1148,7 @@
                                         <span class="text-lg">${color.emoji}</span>
                                         <div class="min-w-0">
                                             <div class="text-sm font-black text-white truncate">${team.name}</div>
-                                            <div class="text-[10px] text-slate-400">${devNum} 部裝置在線</div>
+                                            <div class="text-[10px] text-slate-400">${devNum} 機在線 (${readyNum} 機已舉鏡待機)</div>
                                         </div>
                                     </div>
                                     ${isLeading ? '<span class="px-2 py-0.5 rounded-full bg-cyber-yellow text-slate-950 text-[10px] font-black shrink-0">👑 領先</span>' : ''}
@@ -1049,12 +1172,26 @@
                     }).join('');
 
                     return `
-                        <div class="bg-slate-900/95 rounded-3xl p-4 border border-slate-800 shadow-xl space-y-3">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-black text-white">${pairNames[pKey] || `對戰組 ${pKey}`}</h3>
-                                <span class="text-[11px] font-bold ${maxScore === 0 ? 'text-slate-500' : (isTie ? 'text-amber-400' : 'text-emerald-400')}">
-                                    ${maxScore === 0 ? '尚未得分' : (isTie ? '⚖️ 目前平手' : '🔥 已有領先隊伍')}
-                                </span>
+                        <div class="bg-slate-900/95 rounded-3xl p-4 border ${pState === 'running' ? 'border-emerald-400/70' : 'border-slate-800'} shadow-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-black text-white">${pairNames[pKey] || `對戰組 ${pKey}`}</h3>
+                                    <span class="text-[11px] font-bold ${pState === 'running' ? 'text-emerald-400' : 'text-slate-400'}">
+                                        ${pState === 'running' ? '🔥 對戰進行中！' : (pState === 'stopped' ? '⏹️ 已結束' : '⏳ 等待啟動')}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="startPairWithCountdown('${pKey}')"
+                                        class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyber-cyan to-emerald-400 hover:brightness-110 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition">
+                                        🚀 啟動此組 (3,2,1)
+                                    </button>
+                                    ${pState === 'running' ? `
+                                        <button type="button" onclick="stopPairBattle('${pKey}')"
+                                            class="px-2.5 py-2 rounded-xl bg-red-600/80 hover:bg-red-500 text-white text-xs font-bold transition">
+                                            ⏹️ 結束
+                                        </button>
+                                    ` : ''}
+                                </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2.5">${teamsHtml}</div>
                         </div>
@@ -1067,9 +1204,10 @@
             } else {
                 const sorted = [...state.allRoomDevices].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
                 feedEl.innerHTML = sorted.map(dev => {
-                    const statusBadge = dev.status === 'playing'
-                        ? '<span class="text-emerald-400 font-bold">● 對戰掃描中</span>'
-                        : (dev.status === 'finished' ? '<span class="text-cyber-yellow font-bold">■ 已結束結算</span>' : '<span class="text-slate-400">○ 大廳準備中</span>');
+                    let statusBadge = '<span class="text-slate-400">○ 大廳選隊中</span>';
+                    if (dev.status === 'ready') statusBadge = '<span class="text-cyber-cyan font-bold">📷 鏡頭待機就緒</span>';
+                    if (dev.status === 'playing') statusBadge = '<span class="text-emerald-400 font-bold">● 對戰掃描中</span>';
+                    if (dev.status === 'finished') statusBadge = '<span class="text-cyber-yellow font-bold">■ 已結束結算</span>';
                     return `
                         <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80">
                             <div class="flex items-center gap-2">
@@ -1262,7 +1400,7 @@
             saveSettings();
             renderTeamSelector();
             updateSetupTargetBanner();
-            syncPlayerPresenceToCloud('standby');
+            syncPlayerPresenceToCloud('lobby');
             const team = getTeamById(teamId);
             const opp = getOpponentTeam(teamId);
             playBeep(620, 0.07, 'sine');
@@ -1555,7 +1693,7 @@
         }
 
         // ==========================================
-        // 7. 戰場啟動與 iPhone / iPad 相機掃描引擎
+        // 7. 戰場待機室、3-2-1 同步倒數與相機引擎
         // ==========================================
         function switchView(viewId) {
             ['view-role-select', 'view-setup', 'view-admin', 'view-battle', 'view-result'].forEach(id => {
@@ -1580,15 +1718,19 @@
             }).join('');
         }
 
-        async function startBattle() {
+        // 玩家進入戰場待機室：開啟鏡頭預覽，並鎖定計時器等待管理員按開始
+        async function enterBattleStandby(autoTriggerCountdown = false) {
             initAudio();
             saveSettings();
 
             const myTeam = getTeamById(state.myTeamId);
             const myColor = getColorMeta(myTeam.colorId);
             const oppTeam = getOpponentTeam(myTeam.id);
+            const pairNames = { 'A': '對戰組 1 (黃vs藍)', 'B': '對戰組 2 (紅vs綠)', 'C': '對戰組 3 (紫vs橙)' };
 
-            state.isPlaying = true;
+            state.isStandby = true;
+            state.isCountdown = false;
+            state.isPlaying = false;
             state.timeRemaining = state.duration;
             state.score = 0;
             state.ignoredScans = 0;
@@ -1624,13 +1766,92 @@
             document.getElementById('timer-card').classList.remove('border-red-500', 'bg-red-950/30');
             document.getElementById('battle-score').textContent = '0';
             document.getElementById('battle-target-display').textContent = `/ ${state.targetHits} 目標`;
-            document.getElementById('last-scanned-label').textContent = '瞄準敵隊身上的印刷 QR Code...';
+            document.getElementById('last-scanned-label').textContent = '鏡頭已預熱，等待管理員按下開始...';
+            
+            const statusPill = document.getElementById('scan-status-pill');
+            statusPill.textContent = 'STANDBY';
+            statusPill.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]';
+
+            document.getElementById('waiting-group-label').textContent = 
+                `正在等待管理員按下【${pairNames[myTeam.pairId || 'A'] || '本組'}】開始按鈕...`;
+
+            document.getElementById('waiting-admin-overlay').classList.remove('hidden');
+            document.getElementById('countdown-321-overlay').classList.add('hidden');
 
             populateSimulatorDropdown();
-            syncPlayerPresenceToCloud('playing');
+            syncPlayerPresenceToCloud('ready');
             switchView('view-battle');
 
             await startNativeQrScanner(false);
+
+            if (autoTriggerCountdown) {
+                triggerLocalCountdownAndStart();
+            }
+        }
+
+        // 執行全螢幕 3, 2, 1 倒數，倒數完畢正式啟動遊戲計時與掃描計分
+        function triggerLocalCountdownAndStart() {
+            if (state.isCountdown || state.isPlaying) return;
+            initAudio();
+            state.isStandby = false;
+            state.isCountdown = true;
+
+            document.getElementById('waiting-admin-overlay').classList.add('hidden');
+            const cdOverlay = document.getElementById('countdown-321-overlay');
+            const cdNumEl = document.getElementById('countdown-321-number');
+            cdOverlay.classList.remove('hidden');
+
+            let count = 3;
+            const renderCountStep = () => {
+                cdNumEl.classList.remove('animate-count-pop');
+                void cdNumEl.offsetWidth;
+                cdNumEl.classList.add('animate-count-pop');
+
+                if (count > 0) {
+                    cdNumEl.textContent = count;
+                    cdNumEl.className = 'font-cyber text-8xl font-black text-cyber-yellow drop-shadow-[0_0_25px_rgba(250,204,21,0.8)] animate-count-pop';
+                    playBeep(660, 0.14, 'triangle', 0.35);
+                    triggerVibration([60]);
+                } else {
+                    cdNumEl.textContent = 'GO!';
+                    cdNumEl.className = 'font-cyber text-7xl font-black text-emerald-400 drop-shadow-[0_0_30px_rgba(52,211,153,0.9)] animate-count-pop';
+                    playBeep(1180, 0.28, 'sine', 0.45);
+                    triggerVibration([150]);
+                }
+            };
+
+            renderCountStep();
+
+            clearInterval(state.countdown321Timer);
+            state.countdown321Timer = setInterval(() => {
+                count -= 1;
+                if (count >= 0) {
+                    renderCountStep();
+                } else {
+                    clearInterval(state.countdown321Timer);
+                    cdOverlay.classList.add('hidden');
+                    state.isCountdown = false;
+                    beginActualBattleTimerAndScoring();
+                }
+            }, 900);
+        }
+
+        function beginActualBattleTimerAndScoring() {
+            state.isPlaying = true;
+            state.timeRemaining = state.duration;
+            state.score = 0;
+            state.ignoredScans = 0;
+            state.hitCountsByTeam = {};
+            state.teamCooldowns = {};
+            state.globalCooldownUntil = 0;
+
+            document.getElementById('battle-score').textContent = '0';
+            document.getElementById('last-scanned-label').textContent = '🔥 開戰！瞄準敵隊身上的 QR Code！';
+            const statusPill = document.getElementById('scan-status-pill');
+            statusPill.textContent = 'SCANNING';
+            statusPill.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]';
+
+            syncPlayerPresenceToCloud('playing');
             startGameLoops();
         }
 
@@ -1657,7 +1878,6 @@
                     throw new Error('此瀏覽器不支援相機（請改用系統 Safari 或 Chrome 打開網址，勿用 WhatsApp 內建預覽）！');
                 }
 
-                // 針對 iPadOS 與 iOS 優化的相機約束
                 let stream = null;
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({
@@ -1689,9 +1909,9 @@
                 await video.play();
 
                 const tickScan = () => {
-                    if (!state.isPlaying || !state.videoStream) return;
-                    if (video.readyState >= 2 && video.videoWidth > 0) {
-                        // 縮小畫布尺寸以提升舊款 iPad / 手機解碼速度與流暢度
+                    if (!state.videoStream) return;
+                    // 只有在正式開戰 (isPlaying === true) 時才進行 QR 解碼計分
+                    if (state.isPlaying && video.readyState >= 2 && video.videoWidth > 0) {
                         const scale = Math.min(1, 640 / video.videoWidth);
                         canvas.width = Math.floor(video.videoWidth * scale);
                         canvas.height = Math.floor(video.videoHeight * scale);
@@ -1713,8 +1933,7 @@
                 console.warn('鏡頭啟動受限:', err);
                 fallbackUI.classList.remove('hidden');
                 const detailMsg = err.message || err.name || '權限未開啟';
-                document.getElementById('camera-error-msg').textContent = 
-                    `原因：${detailMsg}`;
+                document.getElementById('camera-error-msg').textContent = `原因：${detailMsg}`;
             }
         }
 
@@ -1801,6 +2020,10 @@
         let lastWarnTimestamp = 0;
 
         function triggerSimulatedScan() {
+            if (!state.isPlaying) {
+                showToast('⏳ 尚未開戰！請等管理員按開始或點「單機測試開始」');
+                return;
+            }
             const val = document.getElementById('sim-target-select').value;
             handleScannedPayload(val);
         }
@@ -1938,8 +2161,11 @@
         // ==========================================
         function finishBattle() {
             state.isPlaying = false;
+            state.isStandby = false;
+            state.isCountdown = false;
             clearInterval(state.timerInterval);
             clearInterval(state.cooldownUiInterval);
+            clearInterval(state.countdown321Timer);
             stopNativeQrScanner();
 
             syncPlayerPresenceToCloud('finished');
@@ -2046,7 +2272,7 @@
         }
 
         function backToSetup() {
-            syncPlayerPresenceToCloud('standby');
+            syncPlayerPresenceToCloud('lobby');
             switchView('view-setup');
         }
 
