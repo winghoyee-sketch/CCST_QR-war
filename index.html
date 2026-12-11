@@ -70,7 +70,7 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between select-none">
 
-    <!-- 頂部導航列（自動適應手機、iPad、Notebook 寬度與字體） -->
+    <!-- 頂部導航列 -->
     <header class="w-full px-4 md:px-6 py-3 md:py-4 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 no-print">
         <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 md:gap-3.5 min-w-0">
@@ -81,7 +81,7 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="font-black text-base md:text-xl tracking-wide text-white leading-none truncate">基督書院 QR code 對決</h1>
-                    <p class="text-[11px] md:text-xs text-cyber-cyan font-bold tracking-wider mt-1">多裝置自適應對戰系統 <span class="text-cyber-yellow">v4.0</span></p>
+                    <p class="text-[11px] md:text-xs text-cyber-cyan font-bold tracking-wider mt-1">管理台實時倒數監控版 <span class="text-cyber-yellow">v4.1</span></p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 md:gap-2.5 shrink-0">
@@ -102,7 +102,7 @@
         </div>
     </div>
 
-    <!-- 主內容區（自適應最大寬度 max-w-5xl） -->
+    <!-- 主內容區 -->
     <main class="flex-1 w-full max-w-5xl mx-auto p-4 md:p-6 flex flex-col justify-between no-print">
 
         <!-- 畫面 0：選擇裝置角色 -->
@@ -135,7 +135,7 @@
                     <button type="button" onclick="openAdminPasswordModal()" class="p-5 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 hover:from-cyber-yellow/15 hover:to-slate-900 border-2 border-cyber-yellow/60 text-left transition active:scale-[0.98] flex items-center justify-between group shadow-lg">
                         <div class="space-y-1.5">
                             <div class="flex items-center gap-2"><span class="text-2xl md:text-3xl">👑</span><span class="text-lg md:text-xl font-black text-white group-hover:text-cyber-yellow transition">管理機 / 裁判台</span></div>
-                            <p class="text-xs md:text-sm text-slate-400 leading-relaxed">需輸入密碼：無限新增對戰組、設定賽制秒數、啟動開戰及頒發提示！</p>
+                            <p class="text-xs md:text-sm text-slate-400 leading-relaxed">需輸入密碼：無限新增對戰組、即時監看各組倒數計時及頒發提示！</p>
                         </div>
                         <span class="text-cyber-yellow font-black text-2xl pl-2">🔒</span>
                     </button>
@@ -536,7 +536,8 @@
                 pairStatus: {}
             },
             lastResetVersion: 1, lastHandledStartToken: 0, lastHandledStandbyToken: 0, allRoomDevices: [],
-            videoStream: null, facingMode: 'environment', scanAnimFrame: null, timerInterval: null, cooldownUiInterval: null, countdown321Timer: null
+            videoStream: null, facingMode: 'environment', scanAnimFrame: null, timerInterval: null, cooldownUiInterval: null, countdown321Timer: null,
+            adminCountdownLoop: null
         };
 
         const SAMPLE_CLUES = [
@@ -593,22 +594,61 @@
             state.roomCode = document.getElementById('input-room-code').value.trim().toUpperCase();
             state.role = 'admin'; saveSettings();
             document.getElementById('admin-room-display').textContent = state.roomCode;
-            initP2PRoomSync(); renderAdminDashboard(); switchView('view-admin'); playBeep(720, 0.08, 'sine');
+            initP2PRoomSync(); renderAdminDashboard(); startAdminCountdownLoop();
+            switchView('view-admin'); playBeep(720, 0.08, 'sine');
         }
 
         function backToRoleSelect() {
             state.isPlaying = false; state.isStandby = false; state.isCountdown = false;
-            clearInterval(state.timerInterval); clearInterval(state.cooldownUiInterval); clearInterval(state.countdown321Timer);
+            clearInterval(state.timerInterval); clearInterval(state.cooldownUiInterval);
+            clearInterval(state.countdown321Timer); clearInterval(state.adminCountdownLoop);
             stopNativeQrScanner();
             if (state.peer) { try { state.peer.destroy(); } catch (e) {} state.peer = null; }
             state.role = 'none'; switchView('view-role-select');
+        }
+
+        // Admin 頁面實時倒數計時器更新迴圈
+        function startAdminCountdownLoop() {
+            clearInterval(state.adminCountdownLoop);
+            state.adminCountdownLoop = setInterval(() => {
+                if (state.role !== 'admin') return;
+                const now = Date.now();
+                document.querySelectorAll('[data-admin-pair-timer]').forEach(el => {
+                    const pKey = el.getAttribute('data-admin-pair-timer');
+                    const pInfo = state.roomMeta.pairStatus && state.roomMeta.pairStatus[pKey];
+                    if (!pInfo || pInfo.state !== 'running' || !pInfo.startToken) {
+                        el.className = 'hidden';
+                        return;
+                    }
+                    const dur = pInfo.duration || state.duration || 60;
+                    // 扣除玩家端 3, 2, 1 倒數的 2.7 秒（3 * 900ms），精準對齊開戰時刻
+                    const battleStartMs = pInfo.startToken + 2700;
+                    if (now < battleStartMs) {
+                        const prepLeft = Math.max(1, Math.ceil((battleStartMs - now) / 900));
+                        el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-300 font-cyber text-xs md:text-sm font-black animate-pulse';
+                        el.textContent = `⏳ 預備 ${prepLeft}s...`;
+                    } else {
+                        const rem = (dur * 1000 - (now - battleStartMs)) / 1000;
+                        if (rem > 0) {
+                            const isUrgent = rem <= 10;
+                            el.className = isUrgent
+                                ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600/30 border border-red-500 text-red-300 font-cyber text-xs md:text-sm font-black animate-pulse-fast'
+                                : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 font-cyber text-xs md:text-sm font-black';
+                            el.textContent = `⏱️ ${rem.toFixed(1)}s`;
+                        } else {
+                            el.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 font-cyber text-xs font-bold';
+                            el.textContent = '⏹️ 0.0s (已結束)';
+                        }
+                    }
+                });
+            }, 100);
         }
 
         function initP2PRoomSync() {
             if (typeof Peer === 'undefined') return;
             if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
             const badge = document.getElementById('cloud-status-badge');
-            const hostPeerId = `cc-qrbattle-v40-room-${state.roomCode}-admin`;
+            const hostPeerId = `cc-qrbattle-v41-room-${state.roomCode}-admin`;
 
             try {
                 if (state.role === 'admin') {
@@ -993,9 +1033,12 @@
                     return `
                         <div class="bg-slate-900/95 rounded-3xl p-4 md:p-5 border ${pState === 'running' ? 'border-emerald-400/70' : 'border-slate-800'} shadow-xl space-y-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h3 class="text-sm md:text-base font-black text-white">${titleText}</h3>
-                                    <span class="text-xs font-bold ${pState === 'running' ? 'text-emerald-400' : 'text-slate-400'}">${pState === 'running' ? '🔥 對戰進行中！' : (pState === 'stopped' ? '⏹️ 本局已結束' : '⏳ 待機準備中')}</span>
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="text-sm md:text-base font-black text-white">${titleText}</h3>
+                                        <span data-admin-pair-timer="${pKey}" class="hidden"></span>
+                                    </div>
+                                    <span class="block text-xs font-bold ${pState === 'running' ? 'text-emerald-400' : 'text-slate-400'}">${pState === 'running' ? '🔥 對戰進行中！' : (pState === 'stopped' ? '⏹️ 本局已結束' : '⏳ 待機準備中')}</span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <button type="button" onclick="resetPairToStandby('${pKey}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyber-cyan/50 text-cyber-cyan text-xs font-bold active:scale-95 transition">🔄 重回待機</button>
@@ -1025,7 +1068,7 @@
 
         function loadSavedState() {
             try {
-                const saved = localStorage.getItem('cc_qr_battle_v40');
+                const saved = localStorage.getItem('cc_qr_battle_v41');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     state.teams = (Array.isArray(parsed.teams) && parsed.teams.length >= 2) ? parsed.teams : initDefaultTeams(true);
@@ -1072,7 +1115,7 @@
             if (document.getElementById('input-target-hits')) state.targetHits = parseInt(document.getElementById('input-target-hits').value) || 5;
             if (document.getElementById('input-secret-clue')) state.secretClue = document.getElementById('input-secret-clue').value.trim();
             try {
-                localStorage.setItem('cc_qr_battle_v40', JSON.stringify({
+                localStorage.setItem('cc_qr_battle_v41', JSON.stringify({
                     roomCode: state.roomCode, teams: state.teams, myTeamId: state.myTeamId, matchMode: state.matchMode,
                     duration: state.duration, cooldownMode: state.cooldownMode, cooldownSec: state.cooldownSec,
                     strictMode: state.strictMode, targetHits: state.targetHits, secretClue: state.secretClue, refereePin: state.refereePin
